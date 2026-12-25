@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="ms"><head><meta charset="utf-8"><title>Serigala Malam</title>
+<meta name="description" content="Game 3D gaduh jalanan gaya PS2 untuk phone. Main terus dalam pelayar, skrin melintang.">
+<meta property="og:title" content="Serigala Malam">
+<meta property="og:description" content="Game 3D gaduh jalanan gaya PS2 untuk phone. Main terus dalam pelayar.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://aqilh8244-lgtm.github.io/serigala/kad.jpg">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="./lambang.png">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<!-- Watak asal: Microsoft Rocketbox, MIT License, Copyright (c) 2020 Microsoft. Notis penuh dalam panel Kredit.
+     Animasi lawan: Mesh2Motion, CC0 1.0. Rakaman gerak tinju dan karate: mocap.cs.cmu.edu (NSF EIA-0196217). -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;700&family=Permanent+Marker&display=swap">
+<style>
+:root{color-scheme:dark;--bone:#e6d6ac;--red:#a3201a;--ink:#120d0b}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;background:var(--ink);color:var(--bone);font:500 17px/1.3 "Barlow Condensed",sans-serif;touch-action:none;user-select:none;-webkit-user-select:none;overscroll-behavior:none}
+#stage{position:fixed;left:0;top:0;overflow:hidden;transform-origin:0 0;background:var(--ink)}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:none}
+button:focus-visible,a:focus-visible{outline:3px solid #fff;outline-offset:2px}
+#top{z-index:1;position:fixed;top:12px;left:14px;right:14px;display:flex;justify-content:space-between;align-items:flex-start;gap:12px;pointer-events:none}
+#top>*{pointer-events:auto}
+h1{font:400 34px/1 "Permanent Marker",cursive;color:var(--bone);text-shadow:0 2px 0 #000}
+#info{font-size:15px;opacity:.85;text-shadow:0 1px 2px #000}
+#who{display:flex;gap:6px;margin-top:8px}
+#who button,.opt{min-width:52px;height:44px;padding:0 12px;background:#1d1512cc;font-weight:700;border-radius:3px}
+#who [aria-pressed=true],.opt[aria-pressed=true]{background:var(--red);color:#fff}
+#opts{display:flex;flex-direction:column;gap:6px;align-items:flex-end}
+#opts.open{position:relative;z-index:2;flex-flow:row wrap;justify-content:flex-end;max-width:440px}
+#opts:not(.open)>:not(#menu){display:none}
+#stick{position:fixed;width:128px;height:128px;left:26px;bottom:34px;border-radius:50%;border:3px solid #e6d6ac66;background:#0004;pointer-events:none}
+#knob{position:absolute;left:50%;top:50%;width:56px;height:56px;margin:-28px;border-radius:50%;background:#e6d6accc}
+#act{position:fixed;right:14px;bottom:22px;width:212px;height:212px;pointer-events:none}
+#act button{position:absolute;width:76px;height:76px;border-radius:50%;font-weight:700;font-size:17px;padding:0;pointer-events:auto;box-shadow:inset 0 0 0 3px #0005;background:#4a2c20}
+#punch{left:68px;bottom:0;background:var(--red)!important;color:#fff}#kick{right:0;top:68px}#grab{left:68px;top:0}#block{left:0;top:68px}
+#act button.on{transform:scale(.92);filter:brightness(1.4)}
+#hp{width:190px;height:10px;background:#000a;margin-top:6px}#hp i{display:block;height:100%;background:linear-gradient(#d8b04a,#a8641e)}
+#load{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;gap:12px;background:var(--ink);text-align:center;padding:24px}
+#load b{font:400 40px/1 "Permanent Marker",cursive}#bar{width:220px;height:8px;background:#3a2620}#bar i{display:block;height:100%;width:0;background:var(--red)}
+#cred{position:fixed;inset:0;margin:auto;width:min(520px,calc(100% - 28px));max-height:calc(100% - 28px);height:max-content;overflow:auto;background:#1b1411;color:var(--bone);border:0;padding:18px;touch-action:pan-y;z-index:3}
+#cred[hidden]{display:none}#cred h2{font-size:22px}#cred p{margin:8px 0}#cred a{color:#f0b064}#cred small{display:block;font-size:13px;line-height:1.35;opacity:.8;user-select:text}
+.low h1{font-size:26px}.low #stick{bottom:18px}#st{width:150px;height:6px;background:#000a;margin-top:4px}#st i{display:block;height:100%;background:#8fa6b8}#st.low{outline:2px solid #e2553c}
+#say{position:absolute;left:50%;top:17%;transform:translateX(-50%);font:400 30px/1 "Permanent Marker",cursive;color:#ffe3a0;text-shadow:0 2px 0 #000,0 0 8px #000;opacity:0;transition:opacity .15s;pointer-events:none;white-space:nowrap}
+#act button.cue{background:#e0a020!important;color:#140c06;transform:scale(1.18)}
+.low #act{bottom:12px}
+#rg{width:150px;height:8px;background:#000a;margin-top:4px}#rg i{display:block;height:100%;width:0;background:#c4461c}#rg.on i{background:#ff7a1f;box-shadow:0 0 8px #ff7a1f}
+#act #rage{left:-14px;top:-14px;width:80px;height:80px;background:#e8570f;color:#1a0a02;font-size:17px;box-shadow:0 0 0 3px #ffc46b,0 0 18px #ff7a1f}#rage[hidden]{display:none}
+#ord{position:fixed;left:50%;bottom:10px;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:6px}#ord[hidden],#ordl[hidden]{display:none}#ordl{display:flex;gap:6px}#ord .opt{white-space:nowrap}
+#stage.home>:not(#c):not(#home):not(#cred):not(#load){display:none!important}
+#load.mini{inset:auto 18px 16px auto;display:flex;align-items:center;padding:0;background:none;z-index:3;font-size:15px;text-shadow:0 1px 3px #000}#load.mini b{display:none}#load.mini #bar{width:110px;height:5px}
+#home{position:absolute;inset:0;z-index:2;opacity:0;transition:opacity .5s;background:linear-gradient(90deg,#0a0605c4 0,#0a060580 22%,#0a060500 46%)}#home.lit{opacity:1}#home[hidden]{display:none}
+#home section{position:absolute;left:clamp(22px,5%,64px);bottom:clamp(14px,6%,48px);display:flex;flex-direction:column;align-items:flex-start;gap:6px}#home section[hidden]{display:none}
+#home h1{font-size:clamp(40px,8.2vmin,76px);line-height:.92;margin:0 0 14px -2px;transform:rotate(-3deg);text-shadow:0 3px 0 #000,0 0 26px #e8780f66}
+#home h2{font:400 40px/1 "Permanent Marker",cursive;text-shadow:0 2px 0 #000;margin-bottom:4px}
+#home p{font-size:19px;max-width:300px;text-shadow:0 1px 3px #000;margin-bottom:10px}
+.go{min-width:228px;height:52px;padding:0 18px;text-align:left;background:#140d0acc;border-left:5px solid #6d3a1c;font-weight:700;font-size:25px;transition:padding .12s,background .12s}
+.go:hover,.go:focus-visible,.go:active{padding-left:28px;background:var(--red);border-color:#ffb347;color:#fff;outline:0}
+#home .row{display:flex;gap:6px}#home .row .opt{min-width:0;height:44px;background:#140d0acc}#home .opt[aria-pressed=true]{color:#ffc46b}
+.go small{display:block;font-size:14px;font-weight:500;line-height:1;opacity:.8}#m1{border-color:#ffb347;padding-left:18px;background:#140d0acc;color:#e6d6acb0;cursor:default;height:58px}
+.low #home h1{font-size:44px;margin-bottom:10px}.low .go{height:46px;font-size:23px}
+@media (prefers-reduced-motion:reduce){#home,.go{transition:none}}
+</style></head><body>
+<div id="stage" class="home"><canvas id="c" aria-label="Kotak 3D dengan watak yang boleh digerakkan"></canvas>
+<div id="top"><div><h1 id="name"></h1><div id="hp"><i></i></div><div id="st"><i></i></div><div id="rg"><i></i></div><div id="info" aria-live="polite"></div><div id="who" role="group" aria-label="Pilih watak"></div></div>
+<div id="opts"><button class="opt" id="menu" aria-expanded="false">Menu</button><button class="opt" id="hm2">Skrin utama</button><button class="opt" id="fs">Skrin penuh</button><button class="opt" id="foe" aria-pressed="true">Lawan</button><button class="opt" id="crew" aria-pressed="true">Rakan</button><button class="opt" id="snd" aria-pressed="true">Bunyi</button><button class="opt" id="lum">Cahaya: Biasa</button><button class="opt" id="fx" aria-pressed="true">Skrin PS2</button><button class="opt" id="dbg" aria-pressed="false">Debug</button><button class="opt" id="cr">Kredit</button></div></div>
+<div id="say" aria-live="polite"></div>
+<div id="stick"><div id="knob"></div></div>
+<div id="ord"><div id="ordl" role="group" aria-label="Arahan geng" hidden><button class="opt" data-k="serang">Serang</button><button class="opt" data-k="ikut">Ikut</button><button class="opt" data-k="pecah">Berpecah</button></div><button class="opt" id="ordb">Geng: Serang</button></div>
+<div id="act"><button id="rage" hidden></button><button id="grab">Pegang</button><button id="block">Tahan</button><button id="kick">Tendang</button><button id="punch">Tumbuk</button></div>
+<div id="load"><b>Serigala Malam</b><div id="bar"><i></i></div><span id="msg">Memuatkan watak…</span></div>
+<div id="home" role="group" aria-label="Skrin utama">
+<section id="hm"><h1>Serigala<br>Malam</h1><button class="go" id="gomis">Misi</button><button class="go" id="gofree">Lawan bebas</button><div class="row"><button class="opt" id="hsnd" aria-pressed="true">Bunyi: hidup</button><button class="opt" id="hfs">Skrin penuh</button><button class="opt" id="hcr">Kredit</button></div></section>
+<section id="hmis" hidden><h2>Misi</h2><button class="go" id="m1" disabled>1. Prove Yourself<small>Memuatkan…</small></button><button class="go" id="misfree">Lawan bebas</button><button class="go" id="misback">Kembali</button></section></div>
+<div id="cred" role="dialog" aria-label="Kredit" hidden><h2>Kredit</h2>
+<p>Model dan animasi jalan: <a href="https://github.com/microsoft/Microsoft-Rocketbox" target="_blank" rel="noopener">Microsoft Rocketbox</a>, diubah suai.</p>
+<p>Animasi tumbuk dan tendang: <a href="https://github.com/scottpetrovic/mesh2motion-app" target="_blank" rel="noopener">Mesh2Motion</a>, CC0.</p>
+<p>Tinju dan sepakan sebenar: The data used in this project was obtained from <a href="http://mocap.cs.cmu.edu" target="_blank" rel="noopener">mocap.cs.cmu.edu</a>. The database was created with funding from NSF EIA-0196217.</p>
+<p>Bunyi: <a href="https://kenney.nl/assets/impact-sounds" target="_blank" rel="noopener">Kenney Impact Sounds</a> dan rakaman Freesound oleh Kinoton, kooust, kyles dan florianreichelt. Semuanya CC0, dicampur semula.</p>
+<p>Papan kekunci: WASD gerak, Shift jalan perlahan, J tumbuk, K tendang, L pegang atau angkat, I tahan, Space elak, Q Rage dan penamat, Z X C arahan geng, 1 hingga 3 tukar watak.</p>
+<small>MIT License. Copyright (c) 2020 Microsoft. Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions: The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software. THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.</small>
+<p><button class="opt" id="cx" aria-pressed="true">Tutup</button></p></div>
+</div>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<script type="module" src="./game.js"></script>
+</body></html>

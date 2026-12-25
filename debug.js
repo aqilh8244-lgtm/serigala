@@ -1,0 +1,12 @@
+// Development view: labels, blow reach and ring places. Built only when switched on, off by default.
+export function createDebug(THREE,scene,cam,host){
+ let on=false,wait=0;const rows=new Map,cone=new THREE.MeshBasicMaterial({color:0x44ddff,wireframe:true,depthTest:false}),live=new THREE.MeshBasicMaterial({color:0xff4422,wireframe:true,depthTest:false}),v=new THREE.Vector3;
+ const make=o=>{const el=document.createElement('pre');el.style.cssText='position:absolute;left:0;top:0;margin:0;font:11px/1.2 monospace;color:#fff;background:#000a;padding:2px 4px;pointer-events:none;white-space:pre';host.append(el);const slot=new THREE.Mesh(new THREE.RingGeometry(.12,.18,10),live);slot.rotation.x=-Math.PI/2;scene.add(slot);const r={el,slot,cones:{}};rows.set(o,r);return r};
+ // the clip with the most say in the pose right now
+ const top=o=>{let k='',w=0;for(const n in o.A){const e=o.A[n].isRunning()||o.A[n].paused?o.A[n].getEffectiveWeight():0;if(e>w){w=e;k=n}}return k+' '+w.toFixed(1)};
+ return{get on(){return on},toggle(){on=!on;if(!on){for(const r of rows.values()){r.el.remove();scene.remove(r.slot);for(const k in r.cones)scene.remove(r.cones[k])}rows.clear()}return on},
+ update(all,dir,W,H,dt){if(!on)return;wait-=dt;const text=wait<=0;if(text)wait=.1;
+  for(const o of all){const r=rows.get(o)||make(o),A=o.ai,L=o.life,vis=o.man.visible;r.el.style.display=vis?'':'none';v.set(o.pos.x,2.15,o.pos.z).project(cam);r.el.style.transform=`translate(${(v.x*.5+.5)*W-40}px,${(-v.y*.5+.5)*H-40}px)`;
+   if(text)r.el.textContent=`${o.id} ${o.st}${o.phase?' '+o.phase:''} ${o.sT.toFixed(1)}s\nHP ${o.hp|0} ST ${o.stam|0}${o.rival?`\n${o.role} ${A?.mode||''}${dir.tokens.has(o.id)?' [TOKEN]':''}`:''}${o.d.tg?'\n> '+o.d.tg.id:''}\n${L.name} ${Math.hypot(o.v.x,o.v.z).toFixed(1)}m/s yaw ${o.yaw.toFixed(1)}\nlook ${L.target?.id||(L.target?'aside':'-')} ${L.yaw.toFixed(1)} w${L.w.toFixed(1)}\nhurt ${L.inj.toFixed(2)} tired ${L.fat.toFixed(2)} sway ${L.sway.length().toFixed(2)}${L.stumble>0?' stumble':''}\n${top(o)}${L.ok?'':' NO HEAD BONE'}`;
+   r.slot.visible=vis&&o.rival&&!!A&&A.sx!=null;if(r.slot.visible)r.slot.position.set(A.sx,.02,A.sz);
+   for(const k in r.cones)r.cones[k].visible=false;if(o.st==='atk'&&vis){const a=o.d.a,c=r.cones[o.d.name]||(()=>{const h=a.arc*Math.PI/180,m=new THREE.Mesh(new THREE.CircleGeometry(a.reach,8,Math.PI/2-h/2,h).rotateX(Math.PI/2),cone);scene.add(m);return r.cones[o.d.name]=m})();c.visible=true;c.material=o.phase==='active'?live:cone;c.position.set(o.pos.x,.05,o.pos.z);c.rotation.y=o.yaw}}}}}
