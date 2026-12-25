@@ -7,7 +7,8 @@
 <meta property="og:image" content="https://aqilh8244-lgtm.github.io/serigala/kad.jpg">
 <meta name="theme-color" content="#000000">
 <link rel="icon" href="./lambang.png">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<link rel="manifest" href="./app.webmanifest">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <!-- Watak asal: Microsoft Rocketbox, MIT License, Copyright (c) 2020 Microsoft. Notis penuh dalam panel Kredit.
      Animasi lawan: Mesh2Motion, CC0 1.0. Rakaman gerak tinju dan karate: mocap.cs.cmu.edu (NSF EIA-0196217). -->
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;700&family=Permanent+Marker&display=swap">
@@ -60,6 +61,9 @@ h1{font:400 34px/1 "Permanent Marker",cursive;color:var(--bone);text-shadow:0 2p
 .go small{display:block;font-size:14px;font-weight:500;line-height:1;opacity:.8}#m1{border-color:#ffb347;padding-left:18px;background:#140d0acc;color:#e6d6acb0;cursor:default;height:58px}
 .low #home h1{font-size:44px;margin-bottom:10px}.low .go{height:46px;font-size:23px}
 @media (prefers-reduced-motion:reduce){#home,.go{transition:none}}
+/* controls keep clear of the camera hole */
+#top{left:calc(14px + var(--sl,0px));right:calc(14px + var(--sr,0px))}#stick{left:calc(26px + var(--sl,0px))}#act{right:calc(14px + var(--sr,0px))}
+#home section{margin-left:var(--sl,0px)}#load.mini,#mhint,#m2hint,#m2aksi,#m3aksi,#m2hala{margin-right:var(--sr,0px)}
 </style></head><body>
 <div id="stage" class="home"><canvas id="c" aria-label="Kotak 3D dengan watak yang boleh digerakkan"></canvas>
 <div id="top"><div><h1 id="name"></h1><div id="hp"><i></i></div><div id="st"><i></i></div><div id="rg"><i></i></div><div id="info" aria-live="polite"></div><div id="who" role="group" aria-label="Pilih watak"></div></div>

@@ -1,0 +1,18 @@
+{
+  "id": "/serigala/",
+  "name": "Serigala Malam",
+  "short_name": "Serigala Malam",
+  "description": "Game 3D gaduh jalanan gaya PS2 untuk phone.",
+  "lang": "ms",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#120d0b",
+  "theme_color": "#000000",
+  "icons": [
+    { "src": "ikon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "ikon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "ikon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

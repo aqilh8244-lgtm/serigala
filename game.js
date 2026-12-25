@@ -45,8 +45,11 @@ const fit=h=>{if(big!==h){big=h;size()}};
 const local=e=>turned?[e.clientY,innerWidth-e.clientX]:[e.clientX-ox,e.clientY-oy];
 function size(){const vw=innerWidth,vh=innerHeight,tall=vh>vw;turned=tall&&matchMedia('(pointer:coarse)').matches;ox=oy=0;
  if(turned){SW=vh;SH=vw}else if(tall){SW=vw;SH=Math.round(vw*9/16);oy=(vh-SH)>>1}else{SW=vw;SH=vh}
- const g=$('stage');g.style.width=SW+'px';g.style.height=SH+'px';g.style.transform=turned?`translate(${vw}px,0) rotate(90deg)`:`translate(${ox}px,${oy}px)`;g.classList.toggle('low',SH<460);
+ const g=$('stage');g.style.width=SW+'px';g.style.height=SH+'px';g.style.transform=turned?`translate(${vw}px,0) rotate(90deg)`:`translate(${ox}px,${oy}px)`;g.classList.toggle('low',SH<460);safe();
  const w=SW,h=SH,k=post.uniforms.on.value>.5?Math.sqrt(640*448/(w*h)):Math.min(devicePixelRatio,2);const W=Math.round(w*k),H=Math.round(h*k);r.setPixelRatio(1);if(big){const q=Math.min(devicePixelRatio,1.5);r.setSize(Math.round(w*q),Math.round(h*q),false)}else r.setSize(W,H,false);rt.setSize(W,H);post.uniforms.px.value.set(W,H);cam.setViewOffset(w,h,w*.035,0,w,h);cam.updateProjectionMatrix()}
+// the picture runs under the camera hole; only the controls step aside (--sl, --sr). A turned stage has its left edge at the top of the phone
+const hole=document.createElement('div');hole.style.cssText='position:fixed;visibility:hidden;pointer-events:none;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)';document.body.append(hole);
+function safe(){const c=getComputedStyle(hole),g=$('stage').style;g.setProperty('--sl',turned?c.paddingTop:c.paddingLeft);g.setProperty('--sr',turned?c.paddingBottom:c.paddingRight)}
 addEventListener('resize',size);size();
 
 // ---------- lighting worked out per vertex, like the hardware did
@@ -535,7 +538,11 @@ let lum=0;$('lum').onclick=()=>{lum=(lum+1)%LIGHT.length;post.uniforms.gain.valu
 const flipDebug=()=>$('dbg').setAttribute('aria-pressed',debug.toggle());$('dbg').onclick=flipDebug;
 $('fx').onclick=()=>{const u=post.uniforms.on;u.value=u.value?0:1;$('fx').setAttribute('aria-pressed',!!u.value);size()};
 // full screen also asks Android to hold landscape; where that is refused the turned picture still works
-$('fs').hidden=!document.fullscreenEnabled;$('fs').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else{await document.documentElement.requestFullscreen({navigationUI:'hide'});await screen.orientation.lock('landscape')}}catch{}size()};
+const app=matchMedia('(display-mode:fullscreen)').matches&&!document.fullscreenElement;let auto=matchMedia('(pointer:coarse)').matches&&!app; // app: opened from the home screen icon, already full
+const full=async()=>{try{await document.documentElement.requestFullscreen({navigationUI:'hide'});await screen.orientation.lock('landscape')}catch{}size()};
+$('fs').hidden=!document.fullscreenEnabled||app;$('fs').onclick=async()=>{if(!document.fullscreenElement){auto=true;return full()}auto=false;try{await document.exitFullscreen()}catch{}size()};
+// a browser only allows full screen after a tap, so on a phone the first tap anywhere does it, and so does the next one after Back or another app. The button turns this off
+document.addEventListener('click',e=>{if(auto&&document.fullscreenEnabled&&!document.fullscreenElement&&!e.target.closest?.('#fs,#hfs,a'))full()},true);
 document.addEventListener('fullscreenchange',()=>{$('fs').setAttribute('aria-pressed',!!document.fullscreenElement);size()});$('cr').onclick=()=>$('cred').hidden=false;$('cx').onclick=()=>$('cred').hidden=true;
 
 // ---------- home screen: shown while the characters load, and again from the menu. The fight stands still behind it
