@@ -7,6 +7,7 @@ import {PETAK} from './tempat4.js';
 import {MOVE,CAM} from './tuning.js';
 import * as area from './kawasan.js';
 import {ramai} from './ramai.js';
+import {kecoh} from './kecoh.js';
 import {lori,LORI,motor,kereta,barang,silau,helmet,bunyiEnjin,hon,tepuk,cicit} from './kenderaan.js';
 import {penunggang} from './penunggang.js';
 import {tangkap} from './tangkap.js';
@@ -20,7 +21,7 @@ export const MISI4={
  // gerak perlahan sebelum lompat/tunduk (1 = laju biasa): putih = sedia, hijau = tekan sekarang, sudah = butang sudah ditekan
  lambat:{jarak:4.2,putih:.45,hijau:.28,sudah:.7,maks:3.8},
  lari:4.3,pulih:15,orang:230,
- polis:{takes:1.5,power:.7,block:.6,ally:3,serentak:4,ganti:2.2,tumbang:9,crowd:{tokens:n=>n>=3?2:1,breather:[.3,.7],cool:[.9,1.8],calm:[.2,.8],radius:2.75,warnLight:.32,warnHeavy:.55,warnGrab:.52}},
+ polis:{takes:1.5,power:.7,block:.6,ally:3,serentak:4,ganti:2.2,tumbang:[5,6],crowd:{tokens:n=>n>=3?2:1,breather:[.3,.7],cool:[.9,1.8],calm:[.2,.8],radius:2.75,warnLight:.32,warnHeavy:.55,warnGrab:.52}},
  // gelut: tetingkap setiap anak panah, silap yang dibenarkan, rehat sebelum boleh dipegang lagi
  gelut:{masa:1.5,mula:2.3,silap:3,rehat:4.2,rehatLawan:9,urutan:[['kiri','kanan','atas'],['kanan','bawah','kiri'],['atas','kiri','bawah','kanan'],['kiri','bawah','kanan','atas']]},
  // pengejar: kejar = laju bila sudah dekat, dekat = jarak orang pertama di belakang Along, selang = jarak antara mereka,
@@ -102,9 +103,9 @@ export async function createMission4(M3){
   B.lorong=simpan(new THREE.Mesh(new THREE.PlaneGeometry(2.5,15).rotateX(-PI/2),new THREE.MeshBasicMaterial({color:0xff2412,transparent:true,opacity:.3,depthWrite:false})));
   const J=[['rx','#1c1d22','#a8322a'],['dream','#24508c','#d8d0bc'],['rx','#1f5a34','#c8bfa4'],['rx','#1f3f7a','#d8d0bc'],['dream','#a03a28','#e0d8c0'],['rx','#8c2018','#d8d0bc'],['dream','#2c6a58','#d8d0bc'],['rx','#2a2c33','#c8a04a']],L=Object.keys(GENG.moto.rupa),HC=['#1f3f7a','#c9c2ae','#8a1e1a','#22252a'];
   B.motor=J.map((j,i)=>{const g=new THREE.Group,m=motor(...j),n=L[i%3],o=penunggang(H,n),h=helmet(HC[i%4]),s=silau('#ffe6b0',2.2);h.position.copy(o.geometry.kepala);h.rotation.y=PI;s.position.set(0,.93,-.68);const b=new THREE.Mesh(new THREE.PlaneGeometry(2.6,6).rotateX(-PI/2).translate(0,.04,-3.8),new THREE.MeshBasicMaterial({map:B.lori.sinar.material.map,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,opacity:.6}));b.renderOrder=3;g.add(m,o,h,s,b);g.orang=[o,h];g.silau=s;g.sinar=b;g.visible=false;scene.add(g);return g});B.helmet=simpan(helmet(HC[0]));B.helmetL=[B.helmet,simpan(helmet(HC[2])),simpan(helmet(HC[0]))]}
- function siapRamai(){if(!R)R=ramai(H,H.renderer,['ahli','samseng1','sazali','bouncer1'],MISI4.orang+10);if(!R.grp.parent)scene.add(R.grp);R.grp.visible=true}
- const buangBenda=()=>{H.awam?.tanggal();if(R){R.lepas();R=null}if(B){for(const m of[B.lori,...B.polis,...B.motor])m.visible=false;for(const m of B.halang)scene.remove(m.g);B.halang=[]}};
- const sorokBenda=()=>{H.awam?.tanggal();if(R)R.grp.visible=false;if(!B)return;for(const m of[B.lori,...B.polis,...B.motor,B.lorong,...B.helmetL])m.visible=false;for(const b of B.botol){b.aktif=false;b.g.visible=b.cc.visible=b.isi.visible=false}for(const s of B.serpih){s.t=0;s.visible=s.cc.visible=false}for(const h of B.halang)scene.remove(h.g);B.halang=[];for(const m of bulat)m.visible=false};
+ function siapRamai(){if(!R)R=ramai(H,H.renderer,['ahli','samseng1','sazali','bouncer1'],MISI4.orang+10,{penuh:4,ringkas:10});if(!R.grp.parent)scene.add(R.grp);R.grp.visible=true}
+ const buangBenda=()=>{H.awam?.tanggal();if(R){R.lepas();R=null}if(KC){KC.lepas();KC=null}if(B){for(const m of[B.lori,...B.polis,...B.motor])m.visible=false;for(const m of B.halang)scene.remove(m.g);B.halang=[]}};
+ const sorokBenda=()=>{H.awam?.tanggal();if(R)R.grp.visible=false;if(KC)KC.tampak=false;if(!B)return;for(const m of[B.lori,...B.polis,...B.motor,B.lorong,...B.helmetL])m.visible=false;for(const b of B.botol){b.aktif=false;b.g.visible=b.cc.visible=b.isi.visible=false}for(const s of B.serpih){s.t=0;s.visible=s.cc.visible=false}for(const h of B.halang)scene.remove(h.g);B.halang=[];for(const m of bulat)m.visible=false};
 
  // ---------- keadaan permainan
  let cp=0,T=null,lawan=null,P=null,semak=0,cpLama=0,luka=0,masa=0,adegan=null,kam=null,kw=0,adaKam=false,G=null,jalur=null;const camP=V(),camL=V();let camF=40;
@@ -119,7 +120,7 @@ export async function createMission4(M3){
  const jalan=(mod='lari')=>{H.mulaMain(mod);cm.yaw=0};
  // gerak perlahan sebelum halangan. game.js mendarab dt dengan `kadar`; dibaca hanya semasa bermain
  let kadar=1,zumAsal=0,pelanT=0;const jauhkan=()=>{zumAsal=cm.zoom;cm.zoom*=JAUH},lambatkan=(mau,dt)=>{if(mau<1){if((pelanT+=dt/kadar)>LAMBAT.maks)mau=1}else pelanT=0;kadar=damp(kadar,mau,mau<kadar?9:7,dt/kadar);if(kadar>.985&&mau===1)kadar=1},laju=()=>Math.hypot(player.v.x,player.v.z)>1.1||!!player.s4?.udara;
- function buang(){kadar=1;cm.buru=null;for(const o of semua())o.look2=null;if(zumAsal){cm.zoom=zumAsal;zumAsal=0}butang();pesan('');anakPanah(null);padamTuju();sorokBenda();diamEnjin();if(G)lepasGelut(false);G=null;stage.classList.remove('dtr','lari4','solo3');merah.style.opacity=0;kam=null;adegan=null;kw=0;adaKam=false;if(T?.siren)lampuSiren(0);else siren(0);sirenEl.style.opacity=0;for(const o of rivals)o.skrip=null}
+ function buang(){kadar=1;cm.buru=null;cm.rata=0;for(const o of semua())o.look2=null;if(zumAsal){cm.zoom=zumAsal;zumAsal=0}butang();pesan('');anakPanah(null);padamTuju();sorokBenda();diamEnjin();if(G)lepasGelut(false);G=null;stage.classList.remove('dtr','lari4','solo3');merah.style.opacity=0;kam=null;adegan=null;kw=0;adaKam=false;if(T?.siren)lampuSiren(0);else siren(0);sirenEl.style.opacity=0;for(const o of rivals)o.skrip=null}
  const sakit=(dmg,arah,bunyi='ph')=>{const p=player;p.hp=Math.max(0,p.hp-dmg);luka=1;snd.play(bunyi,1,p.pos);snd.play('dp',.7,p.pos);const d=V(Math.sin(arah),0,Math.cos(arah));p.life.knock(d,2.4,true);p.jolt.copy(d).multiplyScalar(.8);cm.kick.set(d.x*.12,-.05,d.z*.12);try{navigator.vibrate?.(35)}catch{}};
 
  // ---------- orang yang digerakkan skrip
@@ -195,41 +196,58 @@ export async function createMission4(M3){
   for(const e of rivals)if(e!==o&&e.man.visible&&e.hp>0){const x=o.pos.x-e.pos.x,z=o.pos.z-e.pos.z,k=Math.hypot(x,z);if(k<K.ruang&&k>.01){const w=(K.ruang-k)/K.ruang*(serang&&n<P.giliran.indexOf(e)?.35:1.1)/k;c.x+=x*w;c.z+=z*w}}m=Math.hypot(c.x,c.z);if(m>1){c.x/=m;c.z/=m}if(m<.25)c.face=o.to(p);
   o.pecut=d>5?K.sela:K.laju;
   if(d<K.tangkap&&!(P.rehat>0)&&!G&&!P.tangkap&&p.inv<=0&&p.st==='move'&&o.st==='move')mulaGelut(o)};
- const buruSemua=()=>{serbu(MISI4.polis);H.director.tokens.releaseAll();rivals.forEach((o,i)=>{if(o.man.visible&&o.hp>0){o.diam=false;o.buru=true;o.skrip=buruSkrip(i)}});cm.buru=rivals};
+ const buruSemua=(n=9)=>{serbu(MISI4.polis);H.director.tokens.releaseAll();rivals.forEach((o,i)=>{if(i<n&&o.man.visible&&o.hp>0){o.diam=false;o.buru=true;o.skrip=buruSkrip(i)}});cm.buru=rivals};
  // butang sudah keluar sebaik anak panah nampak. Tekan awal diingat (P.niat) dan dibuat bila sampai; anak panah hijau = sekarang
  function halangButang(jauh=1.9){const s=jalur.ukur(player.pos.x,player.pos.z),h=jalur.halang.find(h=>h.s>s-.1),d=h?h.s-h.d-s:99;P.h=h&&d<jauh&&!player.s4&&player.st==='move'?h:null;const dekat=h&&d<5&&!player.s4;butang(dekat?TEKS[h.jenis]:'');if(!dekat||P.niat!==h)P.niat=null;P.nanti=dekat?h:null;if(P.h&&P.niat===P.h){P.niat=null;lalu(player,P.h)}if(dekat){const k=GLIF[h.jenis];if(k)anakPanah(k,clamp((d-jauh)/(5-jauh),0,1),player,!!P.h);else anakPanah(null)}else anakPanah(null);
   sorot(player.pos.x+Math.sin(cm.yaw)*2,2.9,player.pos.z+Math.cos(cm.yaw)*2);P.pelan=dekat&&d<LAMBAT.jarak&&GLIF[h.jenis]&&laju()?P.niat?LAMBAT.sudah:P.h?LAMBAT.hijau:LAMBAT.putih:1;return s}
  const lepasi=()=>{if(P.h)lalu(player,P.h);else P.niat=P.nanti};
 
  // ====================================================================== BABAK 21: serbuan polis
- const BAB={},PINTU21=[[-1.2,10.2],[14.6,1.2],[2.6,10.2],[14.4,-1.4]];
+ const BAB={},PINTU21=[[-1.2,11.6],[14.8,2.6],[1.4,11.6],[14.8,-1.2],[-16.4,-9.4],[16.4,-9.2],[-16.4,11.4],[-16.6,2]];
  const rupaPolis=i=>i%2?'polis2':'polis1';
- const letakPolis=(kelip=true)=>{[[[-1.7,12.4],PI*.02,1],[[2.3,12.8],-.12,1],[[17.2,1],PI/2,1]].forEach(([p,y],i)=>{const k=B.polis[i];k.visible=true;k.position.set(p[0],0,p[1]);k.rotation.y=y;k.nyala=kelip})};
+ const letakPolis=(kelip=true,di='tapak')=>{KERETA21[di].forEach(([p,y],i)=>{const k=B.polis[i];k.visible=true;k.position.set(p[0],0,p[1]);k.rotation.y=y;k.nyala=kelip})};
  const hidup=()=>rivals.filter(o=>o.man.visible&&o.hp>0&&!o.hantu).length;
  const isiRamai=(lubang=[])=>{siapRamai();const T=H.tempat,L=[];let s=77;const r=()=>(s=(s*16807)%2147483647)/2147483647,bebas=(x,z)=>!area.hit(x,z,.35)&&!L.some(o=>(o.x-x)**2+(o.z-z)**2<.34)&&!lubang.some(([a,b,q])=>(x-a)**2+(z-b)**2<q*q);
   const satu=(x,z,o={})=>{if(!bebas(x,z))return;const k=r(),n=k<.42?0:k<.64?1:k<.84?2:3;L.push({x,z,y:Math.atan2(-x,-10.6-z)+(r()-.5)*.5,r:n,tint:n===3?pilih([[1,.2,.16],[.85,.75,.62],[.32,.3,.32],[.9,.35,.25]]):[.75+r()*.35,.75+r()*.3,.75+r()*.3],m:r()<.16?2:0,...o})};
   // padat di depan pentas, makin jarang ke belakang; kumpulan kecil di tepi
   for(let n=0;n<4000&&L.length<MISI4.orang*.78;n++){const k=r(),z=-7.6+k*k*17,x=(r()*2-1)*(8+(z+8)*.45);satu(x,z)}for(let n=0;n<600&&L.length<MISI4.orang;n++){const a=pilih([[-13.6,-6],[-12.5,8.6],[13,7.4],[12.6,-7],[-15.6,.4],[14.6,4.4]]),q=r()*7;satu(a[0]+Math.sin(q)*(1+r()*.7),a[1]+Math.cos(q)*(1+r()*.7),{y:q+PI,m:2})}
   R.isi(T,L);R.sorak=0;return L};
- // keluar ke banyak arah, jadi tiada tempat yang sesak. Orang yang sampai ke tepi gelap hilang terus
- const LUAR=[[0,14.5],[-5,14.5],[5.5,14.5],[-11,13],[11,13],[19,1],[19,8],[18.5,-5],[-20.4,7.4],[-20,1],[-19.5,-6],[-14,-11.5],[14,-11.5]];
+ // jalan keluar semasa cutscene serbuan: pintu depan, pintu kenderaan dan belakang pentas
+ const LUAR=[[0,15.6],[-3,15.6],[3,15.6],[19,3.4],[19,-1.4],[-14,-11.5],[14,-11.5]];
  const lariRamai=(l,luar=LUAR)=>{R.sorak=0;R.lari(luar,l,3)};
- // ajar (gelut pertama) > lawan (tumbangkan polis) > pagar (jalan keluar ditunjuk) > SAMAD > lorong. semak: 2 = pagar, 1 = lorong
+ // Tapak, Jalan Gudang dan Dataran Panggung ialah satu tempat: tiada muat semula di antaranya.
+ // ajar (gelut pertama) > lawan di tapak > pagar (orang kita rempuh pintu) > SAMAD > jalan (lari ke dataran) > dataran (lawan lagi) > lorong. semak: 2 = pagar, 1 = jalan, 3 = dataran, 4 = lorong
+ const KERETA21={tapak:[[[-3.9,12.2],PI*.02],[[4.1,12.5],-.12],[[17.2,1],PI/2]],kota:[[[17.6,23.6],PI/2],[[-26.6,31],PI*.96],[[-37.2,13.9],PI/2]]};
+ // kedudukan orang ramai: di tepi, supaya tengah tapak dan tengah dataran kekal lapang untuk Along
+ const KACAU={tapak:[{j:'rempuh',p:[0,12.9],n:6,lepas:[-3,24],ke:[4.5,21.4]},{j:'duel',p:[-10.4,-3.6]},{j:'duel',p:[9.8,6.4],gari:1},{j:'duel',p:[-8.8,8.4]},{j:'duel',p:[10.6,-5.2]},{j:'rusuh',p:[-13.4,2.6],n:5,ke:[-8.4,3.2],pol:2},{j:'tahan',p:[13.6,4.4],n:4,y:PI/2,d:[0,1.15]},{j:'kejar',l:[[-11.6,-6.4],[0,-6.9],[11.8,-7],[12.4,2.6],[7.4,9.8],[-6,9.9],[-11.8,6]]},{j:'giring',l:[[-11.4,9.6],[-4.4,8.6],[4.6,8.8],[11.4,3.6],[4.6,8.8],[-4.4,8.6]]},{j:'duel',p:[3.6,22.6]},{j:'tahan',p:[-8,24.9],n:3,y:0,d:[1.15,0]}],
+  kota:[{j:'rusuh',p:[8.4,21.6],n:5,ke:[13.6,22],pol:2},{j:'duel',p:[4,20.9]},{j:'tahan',p:[-9.6,24.9],n:3,y:0,d:[1.15,0]},{j:'duel',p:[-13.6,22.6]},{j:'duel',p:[-18.4,23.6],gari:1},{j:'kejar',l:[[-6,22.8],[-20,21.2],[-27.6,18.2],[-29.4,25.4],[-20,23.2],[-7,21.6]]},
+   {j:'duel',p:[-42.6,18.6]},{j:'duel',p:[-43,29.6],gari:1},{j:'rusuh',p:[-34.6,16.4],n:4,ke:[-39.6,17],pol:2},{j:'tahan',p:[-26.2,25.8],n:4,y:PI/2,d:[0,1.1]},{j:'kejar',l:[[-31,18],[-40.6,18.6],[-42.6,24],[-40.4,26.4],[-35.6,26.4],[-30,24.6]]},{j:'duel',p:[-34.4,31.2]},{j:'giring',l:[[-39.6,26.2],[-30.4,24.8],[-29.8,17.4],[-30.4,24.8]]}]};
  const ikutLari=()=>kawan3().forEach((o,i)=>{o.release();if(o.st==='fall')o.rise(true);o.hp=Math.max(o.hp,40);o.hantu=true;o.skrip=ikut(i)});
- BAB[21]={mula(b){siap(21,b,'himpun','KENA TANGKAP');const pg=semak===2;if(pg)semak=0;letakPolis();letak(semak?[-2,7.4]:[1.4,-4.6],semak?-PI/2:0,semak?[-.6,8]:[0,-5.6],semak?[-1.2,6.2]:[2.6,-5.8],semak?[-3,8.6]:[1.2,-6.4]);ikutLari();P.tum=0;
-   if(!R||!R.orang.length||b)isiRamai([[player.pos.x,player.pos.z,1.6]]);siapRamai();lariRamai(b?6:5);rivals.forEach((o,i)=>{if(i<MISI4.polis.serentak)this.masuk(o,i,semak?[[-8.4,4],[-9.4,9.4],[-12.4,6.4],[-5.4,2.4]][i]:[[2.6,1.6],[-4.4,3.4],[6.4,3.4],[-7,7.2]][i])});
-   jalan();cm.yaw=semak?PI/2:PI;song.set([1500,.3,'kejar']);lampuSiren(1);say('ESCAPE THE POLICE RAID',2.4);P.f=semak?'lorong':pg?'pagar':'ajar';if(pg)semak=2;if(semak)buruSemua();else{const o=rivals[0];rivals.forEach(o=>o.diam=true);o.skrip=(o,c,dt)=>{if(!G&&ke(o,c,[player.pos.x,player.pos.z],1.1,dt,.8)<.95){o.skrip=null;o.diam=false;mulaGelut(o,true)}}}},
+ let KC=null;const siapKecoh=()=>{if(!KC)KC=kecoh(H,H.renderer,snd);if(!KC.S.grp.parent)scene.add(KC.S.grp);KC.tampak=false};
+ // pintu pagar dan kereta polis menghalang laluan sebenar: kawasan dibaca semula setiap kali ia berubah
+ const rusuh21=v=>{for(const m of H.tempat.lapisan?.rusuh||[])m.visible=v};
+ const pagar21=(buka,terus)=>{for(const k of['pagarL','pagarR']){const d=H.tempat.doors[k];d.to=buka?1:0;d.v=5;d.slam=false;if(terus)d.k=d.to}};
+ const palang21=(buka,di,terus)=>{const T=H.tempat;rusuh21(true);pagar21(buka,terus);T.zone=[...KERETA21[di].map(([p,y])=>Math.abs(Math.sin(y))>.7?{x:p[0],z:p[1],w:2.2,d:1,h:1.4}:{x:p[0],z:p[1],w:1,d:2.2,h:1.4}),...(buka?[]:[{x:0,z:14.15,w:5.4,d:.25,h:3}])];area.use(T.plan)};
+ // dua pertempuran: berapa polis perlu ditumbangkan, dari mana ganti masuk (di luar gambar sahaja), dan kata-kata di tengahnya
+ const LAWAN21={lawan:{n:MISI4.polis.tumbang[0],masuk:PINTU21,kata:{3:['Polis','Panggil bantuan! Ramai lagi kat dalam ni!']}},dataran:{n:MISI4.polis.tumbang[1],masuk:[[-14,22.4],[-22.6,22.6],[-4,22.2],[-32,11.4],[-44.6,32],[-45.2,17.4],[-25.2,29],[-44.4,24.6]],kata:{2:['Botak','Budak kita pun tengah lawan! Jangan undur!'],4:['Sazali','Sikit lagi! Jangan bagi diorang rapat!']}}};
+ BAB[21]={mula(b){siap(21,b,'himpun','KENA TANGKAP');const s=semak,kota=s===1||s>2,K=MISI4.polis;siapRamai();siapKecoh();P.tum=0;
+   const[A,y]=s===1?[[-1.6,21.8],-PI/2]:s===3?[[-27.6,22],-PI/2]:s===4?[[-31.6,19.6],PI]:[[1.4,-4.6],0];letakPolis(true,kota?'kota':'tapak');palang21(s===2,kota?'kota':'tapak',true);
+   letak(A,y,...(kota?[[1.4,-.9],[1.7,.8],[3,.1]].map(([a,c])=>[A[0]+(s===4?c:a),A[1]+(s===4?a:c)]):[[0,-5.6],[2.6,-5.8],[1.2,-6.4]]));ikutLari();R.grp.visible=false;KC.isi(H.tempat,KACAU[kota?'kota':'tapak']);if(s===2)KC.buka();
+   const M0=s===1?[[4.6,20.8],[6.2,23.4],[-37.4,20.4],[-37.8,24.4]]:s===3?[[-37.4,20.4],[-37.8,24.4],[-31.4,18.4],[-32.4,25.8]]:s===4?[[-37.8,25.6],[-28,26.4]]:s===2?[[-6.4,1.4],[5.6,.6]]:[[2.6,1.6],[-4.4,3.4],[6.4,3.4],[-7,6.2]];M0.forEach((p,i)=>this.masuk(rivals[i],i,p));
+   jalan();cm.yaw=y+PI;cm.rata=.2;/* kamera lawan lebih rendah di sini supaya kecoh di sekeliling nampak */song.set([1500,.3,'kejar']);lampuSiren(1);say('ESCAPE THE POLICE RAID',2.4);P.f=s===1?'jalan':s===2?'pagar':s===4?'lorong':'ajar';if(s===1)buruSemua(2);else if(s===2||s===4)buruSemua();else if(s===3)this.lawan('dataran');else{const o=rivals[0];rivals.forEach(o=>o.diam=true);o.skrip=(o,c,dt)=>{if(!G&&ke(o,c,[player.pos.x,player.pos.z],1.1,dt,.8)<.95){o.skrip=null;o.diam=false;mulaGelut(o,true)}}}},
   masuk(o,i,p){P.polis=1;dress(o,rupaPolis(i));taruk(o,p,0);o.yaw=o.to(player);o.diam=!lawan;o.vs=null;o.gt=0;o.kira=0;o.grabCd=2;o.ruang=1.6},
-  lawan(){P.f='lawan';for(const o of kawan3()){o.hantu=false;o.skrip=null;o.ai=null;siaga(o)}serbu(MISI4.polis);kata('Jai','Diorang tutup pintu! Lawan dulu, buka jalan!')},
-  keluar(){P.f='pagar';semak=2;ikutLari();buruSemua();player.hp=Math.min(100,player.hp+MISI4.pulih);snd.play('pr',.5);kata('Jai','Along! Pintu depan dah kosong! Lari!')},
-  tick(dt){P.rehat=(P.rehat||0)-dt;R.tick(dt,true);const p=player;
-   if(P.f==='ajar'){if(!G&&(P.t>9||rivals[0].skrip===null))this.lawan();else if(!G)tulis('<b>Polis datang!</b>');return}
+  lawan(f){P.f=f;P.tum=0;P.panas=0;cm.buru=null;for(const o of rivals){o.kira=o.hp>0?0:1;o.skrip=null;o.buru=false}for(const o of kawan3()){o.hantu=false;o.skrip=null;o.ai=null;siaga(o)}serbu(MISI4.polis);if(f==='lawan')kata('Jai','Diorang tutup pintu! Lawan dulu, buka jalan!');else{semak=3;kata('Jai','Kena kepung lagi! Habiskan diorang kat sini!')}},
+  menang(){player.hp=Math.min(100,player.hp+MISI4.pulih);snd.play('pr',.5);ikutLari();if(P.f==='lawan'){P.f='pagar';semak=2;palang21(true,'tapak');KC.buka();snd.play('wk',1.1,{x:0,y:1,z:15});snd.play('tn',1,{x:0,y:1,z:15},.7);cm.kick.set(0,-.05,.08);kata('Jai','Budak-budak dah rempuh pintu! Along, lari!')}else{P.f='lorong';semak=4;kata('Sazali','Lorong servis kat hujung tu! Masuk!')}buruSemua()},
+  tick(dt){P.rehat=(P.rehat||0)-dt;KC.tick(dt);const p=player,W=LAWAN21[P.f];
+   if(P.f==='ajar'){if(!G&&(P.t>9||rivals[0].skrip===null))this.lawan('lawan');else if(!G)tulis('<b>Polis datang!</b>');return}
    // dipegang polis = bergelut, bukan dibelasah
-   if(!G&&p.st==='held'&&p.heldBy?.rival){if(P.rehat>0&&P.f==='lawan'){const o=p.heldBy;p.release();o.stagger(p,.6,2)}else{mulaGelut(p.heldBy);return}}
-   rivals.forEach((o,i)=>{if(o.hp<=0&&o.man.visible&&!o.kira){o.kira=1;P.tum++;if(P.f==='lawan'&&P.tum===4)kata('Polis','Panggil bantuan! Ramai lagi kat dalam ni!');if(P.f==='lawan'&&P.tum===7)kata('Sazali','Sikit lagi! Jangan bagi diorang rapat!')}if(P.f==='lawan'&&o.hp<=0&&i<MISI4.polis.serentak+(P.panas?1:0)&&P.tum+hidup()<MISI4.polis.tumbang){o.gt=(o.gt||0)+dt;if(o.gt>MISI4.polis.ganti){P.panas=1;const jauh=q=>Math.hypot(q[0]-p.pos.x,q[1]-p.pos.z)+(nampak(...q)?-40:0),q=[...PINTU21].sort((a,b)=>jauh(b)-jauh(a))[i%2];if(nampak(...q))return;/* masuk dari luar gambar sahaja */this.masuk(o,i,q);o.diam=false;if(i===0)kata('Polis','Ada yang melawan! Tambah orang ke sini!')}}});
-   if(P.f==='lawan'){const n=MISI4.polis.tumbang-P.tum;tulis(`<b>Lawan polis!</b><br>${Math.max(0,n)} orang lagi`);if(n<=0&&!G)this.keluar();return}
-   if(P.f==='pagar'){tulis('<b>Cari jalan keluar</b><br>Elak polis, jangan lawan lama-lama');tuju([.3,8.6]);if(p.pos.z>6.6&&!G&&p.st==='move'){P.f='tunggu';semak=1;H.wave=21;run(SAMAD,()=>misi.K.mula(21,'sambung'))}}
-   else{tulis('<b>Lari ke lorong servis</b><br>Elak polis');tuju(T.keluar);if(jarak(p,T.keluar)<1.7&&!G)H.tamatTempat()}}};
+   if(!G&&p.st==='held'&&p.heldBy?.rival){if(P.rehat>0&&W){const o=p.heldBy;p.release();o.stagger(p,.6,2)}else{mulaGelut(p.heldBy);return}}
+   if(W){rivals.forEach((o,i)=>{if(o.hp<=0&&o.man.visible&&!o.kira){o.kira=1;P.tum++;if(W.kata[P.tum])kata(...W.kata[P.tum])}
+     if((o.hp<=0||!o.man.visible)&&i<MISI4.polis.serentak+(P.panas?1:0)&&P.tum+hidup()<W.n){o.gt=(o.gt||0)+dt;if(o.gt>MISI4.polis.ganti){P.panas=1;/* masuk dari luar gambar sahaja, dari arah yang paling dekat */const jauh=q=>Math.hypot(q[0]-p.pos.x,q[1]-p.pos.z),L=W.masuk.filter(q=>jauh(q)>7&&!nampak(...q)&&!rivals.some(e=>e.man.visible&&jarak(e,q)<1.5)).sort((a,b)=>jauh(a)-jauh(b)),q=L[Math.min(i%2,L.length-1)];if(!q)return;this.masuk(o,i,q);o.diam=false;if(i===0)kata('Polis','Ada yang melawan! Tambah orang ke sini!')}}});
+    const n=W.n-P.tum;tulis(`<b>${P.f==='lawan'?'Lawan polis!':'Lawan di Dataran Panggung!'}</b><br>${Math.max(0,n)} orang lagi`);if(n<=0&&!G)this.menang();return}
+   if(P.f==='pagar'){tulis('<b>Lari keluar pintu depan</b><br>Elak polis, jangan lawan lama-lama');tuju([0,16.4]);if(p.pos.z>14.9&&!G&&p.st==='move'){P.f='tunggu';semak=1;H.wave=21;run(SAMAD,()=>misi.K.mula(21,'sambung'))}}
+   else if(P.f==='jalan'){tulis('<b>Lari ke Dataran Panggung</b><br>Ikut Jalan Gudang');tuju([-29,22]);if(p.pos.x<-26.6&&!G&&p.st==='move'){p.hp=Math.min(100,p.hp+MISI4.pulih);this.lawan('dataran')}}
+   else if(P.f==='lorong'){tulis('<b>Lari ke Lorong Servis</b><br>Elak polis');tuju(T.keluar);if(jarak(p,T.keluar)<1.7&&!G)H.tamatTempat()}}};
 
  // ====================================================================== BABAK 22: lorong servis
  BAB[22]={mula(b){siap(22,b,'servis','KENA TANGKAP');P.polis=1;letak([0,-1.6],PI,[-.7,-3.2],[.7,-3.7],[0,-4.8]);bukaJalur([[0,2.4],[0,-41]],T.halang);kawan3().forEach((o,i)=>{o.hantu=true;o.sisi=[-.6,.6,0][i];o.skrip=(o,c,dt)=>susur(o,c,dt,jalur.ukur(player.pos.x,player.pos.z)+[1.8,2.8,4.2][i])});
@@ -355,15 +373,15 @@ export async function createMission4(M3){
 
  // ---------- dipanggil enjin
  function aksi(k=0){if(H.st!=='lari'||player.hp<=0||G)return;BAB[cp]?.aksi?.(k)}
- function tick(dt){K2.barkTick(dt);masa+=dt;P.t+=dt;P.pelan=1;luka=Math.max(0,luka-dt*1.6);merah.style.opacity=luka*.8;padamTuju();for(const o of semua())if(o.s4&&o.s4.y===undefined)lalaTick(o,dt);if(G)gelutTick(dt);if(R)R.elak=G||P.tangkap?[{x:player.pos.x,z:player.pos.z,r:2.7}]:[];if(P.tangkap){R?.tick(dt,true);butang();tulis('');cm.buru=null;}else BAB[cp].tick(dt);if(P)lambatkan(H.st==='lari'&&!G?P.pelan??1:1,dt);tulisMob();if(H.st==='win'){butang();pesan('');anakPanah(null);padamTuju()}}
+ function tick(dt){K2.barkTick(dt);masa+=dt;P.t+=dt;P.pelan=1;luka=Math.max(0,luka-dt*1.6);merah.style.opacity=luka*.8;padamTuju();for(const o of semua())if(o.s4&&o.s4.y===undefined)lalaTick(o,dt);if(G)gelutTick(dt);if(R)R.elak=G||P.tangkap?[{x:player.pos.x,z:player.pos.z,r:2.7}]:[];if(P.tangkap){R?.tick(dt,true);if(cp===21)KC?.tick(dt);butang();tulis('');cm.buru=null;}else BAB[cp].tick(dt);if(P)lambatkan(H.st==='lari'&&!G?P.pelan??1:1,dt);tulisMob();if(H.st==='win'){butang();pesan('');anakPanah(null);padamTuju()}}
  const q1=V(),q2=V();
- function view(dt){T=H.tempat||T;if(sirenK&&T?.siren){sirenT+=dt;const h=sirenT*7,a=Math.max(0,Math.sin(h)),b=Math.max(0,-Math.sin(h));T.siren.forEach((s,i)=>{const[r,u]=i%2?[b,a]:[a,b];s[3]=r*5*sirenK;s[4]=.15*sirenK;s[5]=u*6*sirenK});T.pasang?.();R?.siren(a*.16*sirenK,0,b*.22*sirenK)}
+ function view(dt){T=H.tempat||T;if(sirenK&&T?.siren){sirenT+=dt;const h=sirenT*7,a=Math.max(0,Math.sin(h)),b=Math.max(0,-Math.sin(h));T.siren.forEach((s,i)=>{const[r,u]=i%2?[b,a]:[a,b];s[3]=r*5*sirenK;s[4]=.15*sirenK;s[5]=u*6*sirenK});T.pasang?.();R?.siren(a*.16*sirenK,0,b*.22*sirenK);KC?.siren(a*.1*sirenK,0,b*.14*sirenK)}
   if(B)for(const p of B.polis)if(p.visible&&p.nyala)p.kelip(sirenT||masa);if(H.st==='cut'||H.st==='done')R?.grp.visible&&R.tick(dt,true);adegan?.(dt);
   for(const o of semua()){if(o.tinggi!==undefined&&H.st!=='lari')o.pos.y=o.tinggi;if(o.hantu||o.diam||o.tinggi)o.ring.visible=false}if(player.s4)player.ring.visible=false;
   if(H.st!=='lari'){adaKam=false;kw=0;return}
   const on=!!kam;kw=damp(kw,on?1:0,on?4:5,dt);if(!on&&kw<.02){kw=0;adaKam=false;if(cam.fov!==40){cam.fov=40;cam.updateProjectionMatrix()}return}if(on){const[p,l,f]=kam();q1.set(...p);q2.set(...l);q1.y=Math.max(.5,q1.y+(cm.pitch-CAM.pitch)*5);if(!adaKam){camP.copy(q1);camL.copy(q2);camF=f;adaKam=true}else{const r=cp===25||cp>26?11:5;for(const k of['x','y','z']){camP[k]=damp(camP[k],q1[k],r,dt);camL[k]=damp(camL[k],q2[k],r,dt)}camF=damp(camF,f,5,dt)}}
   const k=ease(kw),a=cam.position.clone(),q=cam.quaternion.clone();cam.position.copy(camP).add(cm.kick);cam.lookAt(camL);if(k<.999){cam.position.lerpVectors(a,cam.position.clone(),k);cam.quaternion.slerpQuaternions(q,cam.quaternion.clone(),k)}cam.fov=lerp(40,camF,k);cam.updateProjectionMatrix()}
- misi.K={mula:(n,b)=>BAB[n].mula(b),tick,pandu,view,buang,bersih:K2.bersih,fling:K2.fling,pistol:K2.pistol,pisau:K2.pisau,pegang:K2.pegang,kunci:null,lepas(){buang();K2.lepas();K2.bersih();T=null;P=null;lawan=null;for(const o of semua()){o.skrip=null;o.b4=null;o.s4=null;delete o.tinggi;delete o.walls;o.pos.y=0;bayang(o,true)}},get P(){return P},get G(){return G},get lawan(){return lawan},get semak(){return semak},set semak(v){semak=v},get label(){return label},get label2(){return label2},get T(){return T},get jalur(){return jalur},get B(){return B},get R(){return R},BAB,aksi};
+ misi.K={mula:(n,b)=>BAB[n].mula(b),tick,pandu,view,buang,bersih:K2.bersih,fling:K2.fling,pistol:K2.pistol,pisau:K2.pisau,pegang:K2.pegang,kunci:null,lepas(){buang();K2.lepas();K2.bersih();T=null;P=null;lawan=null;for(const o of semua()){o.skrip=null;o.b4=null;o.s4=null;delete o.tinggi;delete o.walls;o.pos.y=0;bayang(o,true)}},get P(){return P},get G(){return G},get lawan(){return lawan},get semak(){return semak},set semak(v){semak=v},get label(){return label},get label2(){return label2},get T(){return T},get jalur(){return jalur},get B(){return B},get R(){return R},get KC(){return KC},BAB,aksi};
  // ====================================================================== CUTSCENE. Muka mesti di tengah: kotak hitam menutup 14% atas dan bawah
  const muka=(b,a,{s=1,j=1.15,fov=34,y=1.6,t=.14}={})=>{const dx=b[0]-a[0],dz=b[1]-a[1],l=Math.hypot(dx,dz)||1,x=dx/l,z=dz/l,nx=-z*s,nz=x*s;const at=(j,n)=>[b[0]-x*j+nx*n,y+.04,b[1]-z*j+nz*n];return{a:at(j+t,.52),b:at(j,.46),l:[b[0],y,b[1]],fov:fov+3}};
  const hadap=(o,p,q)=>{taruk(o,p,ang(p,q));o.mark={x:p[0],z:p[1],go:0,face:ang(p,q)}},pandangan=(...l)=>{for(const[o,t]of l)o.look2=t},bicara=(o,f=.5,r=1.1)=>{diri(o);act(o,'cakap',{from:f,rate:r})};
@@ -377,7 +395,7 @@ export async function createMission4(M3){
  const u1=pecah(3,dekatS(1.5,-7.9,36),dekatS(.75,-8.9,36)),u2=pecah(2,dekatS(-1.7,-8.4,34),dekatS(-1.0,-8.9,34)),u3=pecah(2,dekatS(.9,-8.7,30),dekatS(.55,-8.9,30)),u6=pecah(2,dekatS(.35,-8.6,34),dekatS(.1,-9.0,34));
  const cakapS=(f=.3)=>()=>{act(bos(),'cakap',{from:f,rate:.85})},pentas=o=>atas(o,Y0);
  const PIDATO=[
-  {d:7.5,set:'himpun',s:{a:[11.5,8.6,12.5],b:[5.5,6.2,8.5],l:[-1,1,-6],m:[0,1.4,-9],fov:52},on(){sorokSemua();siapBenda();song.set([210,.2]);baju();dress(bos(),'samad');taruk(bos(),[4.8,-11.6],-PI/2,false);isiRamai([...depan.map(p=>[p[0],p[1],1.05]),[-2.4,-8,1.3],[0,-8,1.4],[2.2,-8,1.2],[-3.4,6,1],[-3,3.5,1],[-2.6,1.2,.95],[-2.2,-1,.95],[-1.8,-3,.9]]);R.sorak=.12;[player,jai(),zali(),botak()].forEach((o,i)=>{hadap(o,depan[i],SM);o.look2=bos()});act(botak(),'arms',{loop:true});sorak(5,.06)}},
+  {d:7.5,set:'himpun',s:{a:[11.5,8.6,12.5],b:[5.5,6.2,8.5],l:[-1,1,-6],m:[0,1.4,-9],fov:52},on(){sorokSemua();rusuh21(false);siapBenda();song.set([210,.2]);baju();dress(bos(),'samad');taruk(bos(),[4.8,-11.6],-PI/2,false);isiRamai([...depan.map(p=>[p[0],p[1],1.05]),[-2.4,-8,1.3],[0,-8,1.4],[2.2,-8,1.2],[-3.4,6,1],[-3,3.5,1],[-2.6,1.2,.95],[-2.2,-1,.95],[-1.8,-3,.9]]);R.sorak=.12;[player,jai(),zali(),botak()].forEach((o,i)=>{hadap(o,depan[i],SM);o.look2=bos()});act(botak(),'arms',{loop:true});sorak(5,.06)}},
   {d:6.5,s:{a:[-3.3,1.72,6],b:[-1.9,1.75,-2.4],l:[0,2.0,-11],fov:46},on(){R.sorak=.2},at:[[1.5,()=>snd.play('gl',.3)],[3.4,()=>snd.play('wd',.3)]]},
   {d:5,s:{a:[3.6,1.75,-7.0],b:[2.9,1.9,-7.4],l:[2.6,2.0,-11.2],m:[.6,2.2,-11],fov:42},on(){const o=bos();o.man.visible=true;taruk(o,[3.4,-11.4],-PI/2);pentas(o);goTo(o,SM,0,.45);R.sorak=.85;sorak(5.2,.3)},at:[[.3,()=>snd.play('ft',.8)],[1.2,()=>{const a=ac();if(a)bunyiHon(.03)}]]},
   {d:3.2,s:{a:[-4.6,3.4,-9.2],b:[-4.2,3.3,-9.4],l:[1.5,1.0,-3.5],fov:50},on(){R.sorak=.7},at:[[1.2,()=>{R.sorak=.25}],[2.2,()=>{R.sorak=0}]]},
@@ -399,10 +417,10 @@ export async function createMission4(M3){
  const masukPolis=(i,dari,ke,y)=>{const k=B.polis[i];k.visible=true;k.nyala=true;k.rotation.y=y;return c=>{const u=ease(c/1.9);k.position.set(lerp(dari[0],ke[0],u),0,lerp(dari[1],ke[1],u))}};
  let gerak=[];
  const SERBU=[
-  {d:3.2,s:{a:[-6,2.2,2.6],b:[-5.6,2.1,3.2],l:[.4,1.2,13],fov:46},on(){lampuSiren(1);song.set([1500,.3,'kejar']);R.isi(H.tempat,R.orang.map(o=>({...o,y:(o.x>8?PI/2:0)+rnd(-.5,.5)})));gerak=[masukPolis(0,[-1.7,18],[-1.7,12.4],.06),masukPolis(1,[2.3,21],[2.3,12.8],-.12)];snd.play('wl',.7)},each(c){for(const f of gerak)f(c)},at:[[1.7,()=>{snd.play('wk',.7);snd.play('tn',.7)}]]},
+  {d:3.2,s:{a:[-6,2.2,2.6],b:[-5.6,2.1,3.2],l:[.4,1.2,13],fov:46},on(){pagar21(true,true);lampuSiren(1);song.set([1500,.3,'kejar']);R.isi(H.tempat,R.orang.map(o=>({...o,y:(o.x>8?PI/2:0)+rnd(-.5,.5)})));gerak=[masukPolis(0,[-2.6,19],[-3.9,12.2],.06),masukPolis(1,[2.8,22],[4.1,12.5],-.12)];snd.play('wl',.7)},each(c){for(const f of gerak)f(c)},at:[[1.7,()=>{snd.play('wk',.7);snd.play('tn',.7)}]]},
   {d:3.2,line:['Polis','Ini polis! Semua jangan bergerak! Kawasan ni dah dikepung!'],s:{a:[9.6,2.6,5.6],b:[10,2.4,5.0],l:[17,1.0,.6],fov:46},on(){gerak=[masukPolis(2,[24,1],[17.2,1],PI/2)];rivals.slice(0,4).forEach((o,i)=>{dress(o,rupaPolis(i));taruk(o,[16.4-(i%2),-1.2+i*1.5],-PI/2);goTo(o,[10.5-i*.6,-2+i*2.2],-PI/2,1)})},each(c){for(const f of gerak)f(c)}},
   {d:3.2,line:['Samad','Lari! Semua keluar! Jangan berkumpul satu tempat!'],s:{a:[1.1,2.6,-8.6],b:[1.0,2.55,-8.3],l:[0,2.35,-10.95],fov:38},on(){taruk(bos(),SM,0);pentas(bos());act(bos(),'lambai',{from:.3,rate:1.3});lariRamai(4)}},
-  {d:3.4,s:{a:[7.6,5.6,-9.6],b:[5.4,5.2,-9.9],l:[-1,.6,3],fov:52},on(){rivals.slice(0,4).forEach((o,i)=>{taruk(o,[9-i*.9,-1+i*2.4],-PI/2);goTo(o,[2-i*2.2,-2+i*2],-PI/2,1)});for(const o of[player,jai(),zali(),botak()])diri(o);bos().man.visible=false;snd.play('wk',.8);snd.play('gl',.8)}},
+  {d:3.4,s:{a:[7.6,5.6,-9.6],b:[5.4,5.2,-9.9],l:[-1,.6,3],fov:52},on(){rusuh21(true);rivals.slice(0,4).forEach((o,i)=>{taruk(o,[9-i*.9,-1+i*2.4],-PI/2);goTo(o,[2-i*2.2,-2+i*2],-PI/2,1)});for(const o of[player,jai(),zali(),botak()])diri(o);bos().man.visible=false;snd.play('wk',.8);snd.play('gl',.8)}},
   {d:2.2,line:['Jai','Along! Gerak! Gerak!'],s:muka(depan[1],depan[0],{s:1,j:1.35,fov:38}),on(){for(const o of rivals)o.man.visible=false;hadap(jai(),depan[1],depan[0]);hadap(player,depan[0],[0,0]);act(jai(),'tunjuk',{from:.8,rate:1.6})}}];
  // --- Samad ditangkap di bahagian lain tapak: dikejar, dipegang, direbahkan, digari, dibawa ke kereta polis
  const larik=(o,a,b,k=1)=>{taruk(o,a,ang(a,b));goTo(o,b,ang(a,b),k)};
@@ -411,7 +429,7 @@ export async function createMission4(M3){
  const angkatS=()=>{const p=rivals[2],e=bos();if(e.st==='dicekup'&&p.st==='cekup'&&p.d.f===4){tangkap.tinggal(p);tangkap.bangunkan(e)}};
  const giringS=()=>{const e=bos(),[p,q]=[rivals[2],rivals[3]];angkatS();const a=[12.2,-4.2],b=[14.9,-1.2],y=ang(a,b),s=[Math.cos(y)*.52,-Math.sin(y)*.52];tangkap.iring(e,p,q);e.pos.set(a[0],0,a[1]);e.yaw=y;goTo(e,b,y,.42);larik(p,[a[0]+s[0]-.25,a[1]+s[1]],[b[0]+s[0]-.25,b[1]+s[1]],.42);larik(q,[a[0]-s[0]-.2,a[1]-s[1]],[b[0]-s[0]-.2,b[1]-s[1]],.42)};
  const SAMAD=[
-  {d:2.6,s:{a:[13.2,1.5,-9.4],b:[13.6,1.45,-9.2],l:[7.4,1.15,-7.2],m:[10,1.15,-7.6],fov:40},on(){sorokSemua();letakPolis();R.grp.visible=true;lampuSiren(1);song.set([1500,.34,'kejar']);dress(bos(),'samad');R.isi(H.tempat,R.orang.filter(o=>o.h>-9&&!(o.x>2&&o.z<-2.6)).map(o=>({...o,m:0})));lariRamai(3,LUAR.filter(([x,z])=>x<7&&z>0));larik(bos(),[5.4,-6.6],[14,-7.6]);['ahli','samseng1'].forEach((n,i)=>{dress(rivals[i],n);larik(rivals[i],[6.6-i*2.6,-8-i*.4],[15.4-i*1.4,-9.2-i*.4])});[2,3].forEach(i=>{dress(rivals[i],rupaPolis(i));larik(rivals[i],[1.9-(i-2)*1.7,-6.2-(i-2)*1.6],[11-(i-2)*1.7,-7.2-(i-2)*1.2])});snd.play('ft',1);snd.play('wk',.8)}},
+  {d:2.6,s:{a:[13.2,1.5,-9.4],b:[13.6,1.45,-9.2],l:[7.4,1.15,-7.2],m:[10,1.15,-7.6],fov:40},on(){sorokSemua();letakPolis();rusuh21(true);pagar21(true,true);R.grp.visible=true;lampuSiren(1);song.set([1500,.34,'kejar']);dress(bos(),'samad');R.isi(H.tempat,R.orang.filter(o=>o.h>-9&&!(o.x>2&&o.z<-2.6)).map(o=>({...o,m:0})));lariRamai(3,LUAR.filter(([x,z])=>x<7&&z>0));larik(bos(),[5.4,-6.6],[14,-7.6]);['ahli','samseng1'].forEach((n,i)=>{dress(rivals[i],n);larik(rivals[i],[6.6-i*2.6,-8-i*.4],[15.4-i*1.4,-9.2-i*.4])});[2,3].forEach(i=>{dress(rivals[i],rupaPolis(i));larik(rivals[i],[1.9-(i-2)*1.7,-6.2-(i-2)*1.6],[11-(i-2)*1.7,-7.2-(i-2)*1.2])});snd.play('ft',1);snd.play('wk',.8)}},
   // dia berhenti supaya orangnya sempat lari, dan polis sampai dari belakang
   {d:3.1,line:['Samad','Jalan terus! Jangan pandang belakang!'],s:{a:[13.2,1.6,-8.6],b:[12.7,1.5,-8.3],l:[9.6,1.3,-7.2],fov:40},on(){larik(bos(),[8.6,-7.1],[10.2,-7.2],.6);larik(rivals[0],[10.6,-8.6],[16,-10.4]);larik(rivals[1],[9.2,-8.9],[15,-10.9]);larik(rivals[2],[3.6,-6.4],[9.55,-7.1],1);larik(rivals[3],[1.4,-8.2],[8.7,-8],1)},at:[[.7,()=>act(bos(),'lambai',{from:.4,rate:1.5})],[1.75,()=>pegangS()]]},
   // meronta: seorang di belakang, seorang lagi memegang sebelah tangan
@@ -505,7 +523,7 @@ export async function createMission4(M3){
  // ---------- simpanan, menu dan butang di markas
  const KEY='serigala-misi-4';let save={cp:0,done:false};try{save={...save,...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch{}
  function store(o){Object.assign(save,o);try{localStorage.setItem(KEY,JSON.stringify(save))}catch{}badge()}
- function mulaMisi(n){siapBenda();if(n){misi.K.mula(n,true);return}to('himpun');T=H.tempat;run(PIDATO.concat(SERBU),main(21))}
+ function mulaMisi(n){siapBenda();if(!n||n===21)siapKecoh();if(n){misi.K.mula(n,true);return}to('himpun');T=H.tempat;run(PIDATO.concat(SERBU),main(21))}
  const start=(n=0)=>{if(M.active)return;cpLama=0;semak=0;M.mulaLuar(misi,n)};
  const open=()=>M3.save.done||save.done||save.cp>0||!!window.__bukaMisi4;
  $('m3new').insertAdjacentHTML('afterend','<button class="go" id="m4">4. Malam Pengisytiharan<small></small></button><button class="opt" id="m4new" hidden>Misi 4 dari mula</button>');{const b=document.createElement('button');b.id='m4go';b.className='go';b.hidden=true;stage.append(b)}
