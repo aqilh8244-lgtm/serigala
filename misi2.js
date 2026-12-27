@@ -10,13 +10,13 @@ import * as area from './kawasan.js';
 import {tempat,van as makeVan,LIT,CAST,uni,moving} from './kelab.js';
 import './lorong.js';
 import {kejar,namaCp} from './kejar.js';
-import {MOVE} from './tuning.js';
+import {MOVE,NYAWA} from './tuning.js';
 
 // ---------- nombor untuk dilaras. Kedudukan [x,z] dalam tempat masing-masing (kelab.js), masa dalam saat
 export const MISI2={
  hold:.9,          // lama tekan untuk langkau cutscene
  card:2.3,         // lama gambar beku kad nama
- heal:45,          // nyawa yang pulang sebelum setiap gelombang
+ heal:20,          // nyawa yang pulang sebelum setiap gelombang
  allyPower:.5,     // kuat pukulan rakan
  allyBusy:2,       // paling ramai rakan memukul serentak
  allyFloor:14,     // rakan tidak boleh turunkan nyawa lawan di bawah ini bila bahagian mereka sudah habis
@@ -25,7 +25,7 @@ export const MISI2={
   {looks:['bouncer1','bouncer2','bouncer1'],takes:1.8,power:.6,block:.5,ally:1,crowd:{tokens:()=>1,breather:[.8,1.6],cool:[1.8,3],warnLight:.36,warnHeavy:.65,warnGrab:.6}},
   {looks:['bouncer1','bouncer2','bouncer1','bouncer2','bouncer1'],takes:1.5,power:.8,block:.9,ally:2,crowd:{tokens:n=>n>=3?2:1,breather:[.5,1.1],cool:[1.3,2.5],warnLight:.26,warnHeavy:.5,warnGrab:.45}},
   {looks:['samseng1','samseng2','samseng1','samseng2'],arms:['paip','kiu','kayu','botol'],takes:1.35,power:.8,block:.8,ally:2,crowd:{tokens:n=>n>=3?2:1,breather:[.7,1.4],cool:[1.5,2.8],warnLight:.42,warnHeavy:.72,warnGrab:.6}}],
- boss:{looks:['tauke'],takes:2.6,power:.35,block:.1,ally:0,crowd:{tokens:()=>1,breather:[1,1.8],cool:[2,3.2],warnLight:.45,warnHeavy:.8,warnGrab:.8}},
+ boss:{looks:['tauke'],takes:2.6,power:.35,block:.1,ally:0,crowd:{bijak:0,tokens:()=>1,breather:[1,1.8],cool:[2,3.2],warnLight:.45,warnHeavy:.8,warnGrab:.8}},
  // tempat berdiri setiap gelombang: [Along, Jai, ahli 1, Botak, ahli 2], kemudian lawan, dan arah pandang geng
  line:[{us:[[0,3.4],[-1.5,4.0],[-2.4,5.4],[1.4,3.9],[2.3,5.4]],them:[[-1.5,-.9],[.4,-1.7],[2.1,-.6]],yaw:Math.PI},
   {us:[[.2,-.4],[-1.5,.2],[-2.6,-1.2],[1.8,.7],[-.6,1.6]],them:[[3.4,-4.4],[4.9,-3.5],[5.9,-4.7],[2.5,-3.4],[6.4,-2.9]],yaw:2.25},
@@ -90,7 +90,7 @@ export async function createMission2(g){
  const VS=player.mesh[0][1].material.vertexShader,FS=player.mesh[0][1].material.fragmentShader,shadowMat=player.mesh[0][2].material;
  const bright=[1,.9,1.05,.84,.95];
  function dress(o,n){const i=id(n);if(!o.mesh.some(m=>m[0]===i)){const[,a,b]=o.mesh[0],u=a.material.uniforms,m=new THREE.SkinnedMesh(shape(n),new THREE.ShaderMaterial({uniforms:{map:{value:w2.looks[n].sheet||sheet},v2:{value:u.v2.value},rv:{value:0},flash:{value:0},sw:{value:V()},rim:{value:u.rim.value},tint:{value:0},...uni},vertexShader:VS.replace(area.LIT,LIT),fragmentShader:FS.replace('c*=l*(1.+flash);',`c*=l*(${bright[(o.rival?rivals.indexOf(o):0)%5].toFixed(2)}+flash);`)}));
-   m.bind(a.skeleton,a.bindMatrix);m.frustumCulled=false;const s=new THREE.SkinnedMesh(m.geometry,shadowMat);s.bind(a.skeleton,a.bindMatrix);s.frustumCulled=false;s.renderOrder=1;s.onBeforeRender=(r,c,k,g)=>g.setDrawRange(g.userData.badan,g.userData.bayang);s.onAfterRender=(r,c,k,g)=>g.setDrawRange(0,g.userData.badan);a.parent.add(m,s);o.mesh.push([i,m,s])}o.look(i)}
+   m.bind(a.skeleton,a.bindMatrix);m.frustumCulled=false;const s=new THREE.SkinnedMesh(m.geometry,shadowMat);s.bind(a.skeleton,a.bindMatrix);s.frustumCulled=false;s.renderOrder=1;s.onBeforeRender=(r,c,k,g)=>g.setDrawRange(g.userData.badan,g.userData.bayang);s.onAfterRender=(r,c,k,g)=>g.setDrawRange(0,g.userData.badan);a.parent.add(m);o.mesh.push([i,m,s])}o.look(i)}
  let extra=null;const makeExtra=()=>{if(extra)return;const one=[...ONE];ONE.length=0;ONE.push(...one.filter(n=>!clips[n]));extra=[0,1].map(()=>{const o=new player.constructor(1,false,null,true);teach(o);o.man.visible=o.ring.visible=false;return o});ONE.length=0;ONE.push(...one)};
  // cahaya pada watak dan barang mengikut tempat misi 2
  const mats=new Map;function relight(on){scene.traverse(o=>{const m=o.material;if(!m?.vertexShader)return;if(!mats.has(m)&&(m.vertexShader.includes(area.LIT)||m.vertexShader.includes(area.CAST)))mats.set(m,m.vertexShader)});
@@ -127,7 +127,7 @@ export async function createMission2(g){
  function attach(){makeExtra();makeArms();H.lariAsal=MOVE.run;const lemparAsal=items.fling;items.fling=function(o,...a){return o.item?.mine&&st==='tembak'&&K.P?.fasa==='botol'?K.fling(o):lemparAsal(o,...a)};keep={fling:lemparAsal,crowd:{...CROWD},block:Object.fromEntries(Object.entries(ROLES).map(([k,r])=>[k,r.block])),crew:gang.on,order:gang.order,foes:rivals[0].man.visible,who:player.who,names:[...NAMES],looks:rivals.map(o=>o.who),power:GANG.power,plan:area.use({AREA:{...area.AREA},SOLIDS:[...area.SOLIDS],LAMPS:[...area.LAMPS]})};
   pick(0);crew(true);jai=mates.find(m=>m.who===2);ahli=mates.find(m=>m.who===1);[botak,ahli2]=extra;for(const o of extra){scene.add(o.man,o.ring);all.push(o);mates.push(o)}dress(botak,'botak');dress(ahli2,'ahli');botak.life.setProfile('heavy');ahli2.life.setProfile('agile');items.list.push(...arms);
   hero=[player,jai,ahli,botak,ahli2];NAMES[2]='Jai';NAMES[1]=NAMES[id('ahli')]='Ahli geng';NAMES[id('botak')]='Botak';GANG.power=MISI2.allyPower;foes(true);gang.set('serang');area.group.visible=false;relight(true);
-  director.think=function(o,p,dt,now,c){if(scripted()||o.diam){c.x=c.z=0;c.block=false;c.face=null;return c}return Object.getPrototypeOf(this).think.call(this,o,p,dt,now,c)};
+  director.think=function(o,p,dt,now,c){if(scripted()||o.diam||o.buru){c.x=c.z=0;c.block=false;c.face=null;return c}return Object.getPrototypeOf(this).think.call(this,o,p,dt,now,c)};
   director.update=function(f,p,dt,now){if(!scripted()&&(wave<5||K.lawan))Object.getPrototypeOf(this).update.call(this,f,p,dt,now)};
   // yang bersenjata lebih suka mengayun
   director.plan=function(o,p){const q=Object.getPrototypeOf(this).plan.call(this,o,p);if(o.item&&!p.down&&q.kind!=='ground')return Math.random()<.4?{kind:'heavy',name:o.pickMove('p',2),n:1}:{kind:'p',n:1+(Math.random()*2|0)};if(office()&&q.kind==='grab')return{kind:'p',n:1};return q};
@@ -135,7 +135,7 @@ export async function createMission2(g){
   gang.think=function(o,...a){const c=a[6];if(scripted()||office()){c.x=c.z=0;c.block=false;c.face=office()&&!scripted()?o.to(player):null;return c}
    if(wave>4&&!K.lawan){c.x=c.z=0;c.block=false;c.face=null;if(o.st==='move'){const h=this.home(player,o===jai?0:1),l=Math.hypot(h[0]-o.pos.x,h[1]-o.pos.z);if(l>.5)this.go(o,c,h[0],h[1],l>1.2||Math.hypot(player.v.x,player.v.z)>2)}return c}return Object.getPrototypeOf(this).think.call(this,o,...a)};
   // rakan bergilir memukul, dan tidak merampas lawan yang sedang dihadapi Along
-  gang.duel=function(o,e,dt,now,c,calm){if(scripted()||o.diam)return;if(o.mate){const B=this.brain(o),busy=mates.filter(m=>m!==o&&(m.st==='atk'||m.st==='reach'||m.st==='hold')).length;if(busy>=MISI2.allyBusy||e.dist(player)<1.7&&e.vs===player||e.hp<=MISI2.allyFloor&&spent())B.atk=Math.max(B.atk,.35)}Object.getPrototypeOf(this).duel.call(this,o,e,dt,now,c,calm)};
+  gang.duel=function(o,e,dt,now,c,calm){if(scripted()||o.diam||o.buru)return;if(o.mate){const B=this.brain(o),busy=mates.filter(m=>m!==o&&(m.st==='atk'||m.st==='reach'||m.st==='hold')).length;if(busy>=MISI2.allyBusy||e.dist(player)<1.7&&e.vs===player||e.hp<=MISI2.allyFloor&&spent())B.atk=Math.max(B.atk,.35)}Object.getPrototypeOf(this).duel.call(this,o,e,dt,now,c,calm)};
   gang.home=function(p,i){const a=p.yaw+PI+[.7,-.7,1.35,-1.35][i%4],r=[1.7,1.7,2.3,2.3][i%4],q=area.push({x:p.pos.x+Math.sin(a)*r,z:p.pos.z+Math.cos(a)*r},.6);return[q.x,q.z]};
   for(const o of all){
    o.update=function(dt,c){if(scripted()){this.fetch=null;if(this.guard<=.61)this.guard=0;puppet(this,c,dt)}else if(office()&&this.mate)this.fetch=null;else if(wave>4)K.pandu(this,c,dt);if(this.baring&&this.st==='fall')this.sT=0;if(this.rival&&this.hp<=0&&this.st==='fall'&&this.d.lie>.5&&!this.d.air)return;F.update.call(this,dt,c)}; // yang sudah tumbang tidak dikira lagi
@@ -143,7 +143,7 @@ export async function createMission2(g){
    o.rise=function(f){if(this.baring)return;if(this.hp>0||!this.rival&&!this.isP)F.rise.call(this,f)};
    o.pickTarget=function(...a){return scripted()?null:F.pickTarget.apply(this,a)};
    o.takeHit=function(by,a){if(scripted()||office()&&(this.mate||by.mate)||this.hantu||this.diam||K.kunci&&this===jai)return'miss';const was=cause;cause=by;try{return F.takeHit.call(this,by,a)}finally{cause=was}};
-   const think=o.life.think;o.life.think=function(...a){if(scripted()||office()&&o.mate)this.target=o.look2||(scripted()?null:player);else Object.getPrototypeOf(this).think.apply(this,a)};
+   const think=o.life.think;o.life.think=function(...a){if(scripted()||office()&&o.mate||o.look2?.jauh)this.target=o.look2||(scripted()?null:player);else Object.getPrototypeOf(this).think.apply(this,a)};
    let v=o.hp;Object.defineProperty(o,'hp',{configurable:true,enumerable:true,get:()=>v,set(x){if(!this.rival){v=scripted()&&st!=='dying'?Math.max(1,x):x;return}if(x<v&&x<MISI2.allyFloor&&v>0&&byMate(this)){if(spent())x=Math.max(x,Math.min(v,MISI2.allyFloor));else if(x<=0)allyKo++}v=x}});
    if(o.rival){Object.defineProperty(o,'power',{configurable:true,get:()=>cfg()?.power??1});Object.defineProperty(o,'takes',{configurable:true,get:()=>cfg()?.takes??1})}}
   stage.classList.add('mis','mis2');root.hidden=false}
@@ -164,7 +164,8 @@ export async function createMission2(g){
 
  // ---------- cutscene: senarai babak {d lama, set tempat, s kamera, line dialog, on, at, card kad nama}
  const S={a:[0,1.5,3],b:[0,1.5,3],l:[0,1,0]};
- function run(list,then){cut={list,then,t:0,k:0};beat=-1;st='cut';press=null;hold=0;blend=0;stage.classList.add('cut');inp.block=false;plan(true);nextBeat()}
+ let bawa=100; // nyawa Along dibawa merentas cutscene, tidak diisi penuh
+ function run(list,lepas){if(st!=='cut'&&player.hp>0)bawa=player.hp;const then=s=>{lepas(s);if(MAIN[st]&&player.hp>0)player.hp=clamp(bawa+NYAWA.babak,NYAWA.had,100)};cut={list,then,t:0,k:0};beat=-1;st='cut';press=null;hold=0;blend=0;stage.classList.add('cut');inp.block=false;plan(true);nextBeat()}
  function nextBeat(){const b=cut.list[beat+1];if(b?.set&&place0?.name!==b.set&&!fade?.f){fadeTo(()=>{to(b.set);enter()});return}enter()}
  function enter(){thaw();beat++;const b=cut.list[beat];cut.t=0;cut.i=0;if(!b){const f=cut.then;f(false);return}b.on?.();if(b.card){frozen=MISI2.card;cardEl.className='on'+(b.card[2]?' r':'');cardEl.querySelector('b').textContent=b.card[0];cardEl.querySelector('i').textContent=b.card[1];stage.classList.add('beku');sub.textContent='';snd.play('dp',.9);snd.play('sl',.55);return}
   const l=b.line;sari(sub,l)}
@@ -359,7 +360,7 @@ export async function createMission2(g){
  $('hm2').addEventListener('click',quit);$('m1').insertAdjacentHTML('afterend','<button class="go" id="m2">2. Settle the Debt<small></small></button><button class="opt" id="m2new" hidden>Misi 2 dari mula</button>');
  $('m2').onclick=()=>start(save.cp);$('m2new').onclick=()=>start(0);$('m2go').onclick=()=>{$('m2go').hidden=true;shown=false;start(save.done?0:save.cp)};
  const open=()=>m1?.save?.at==='markas'||save.done||save.cp>0||!!window.__bukaMisi2;
- const H={peta:n=>w2.looks[n].sheet||sheet,relight,shape,klip:clips,clean,scene,cam,cm,player,mates,rivals,items,snd,say,gang,director,buffer,inp,puts,set,goTo,act,arm,dress,foe,hide,give,door,run,fadeTo,to,plan,F,song,MISI2,ang,stage,root,mob,cfg:null,hero:()=>hero,arms:()=>arms,lantai:floorItems,lengan:arm2,sifarAlly:()=>{allyKo=0},
+ const H={rupa:w2.looks,renderer,peta:n=>w2.looks[n].sheet||sheet,relight,shape,klip:clips,clean,scene,cam,cm,player,mates,rivals,items,snd,say,gang,director,buffer,inp,puts,set,goTo,act,arm,dress,foe,hide,give,door,run,fadeTo,to,plan,F,song,MISI2,ang,stage,root,mob,cfg:null,hero:()=>hero,arms:()=>arms,lantai:floorItems,lengan:arm2,sifarAlly:()=>{allyKo=0},
   atur:c=>{Object.assign(CROWD,keep.crowd,c.crowd);for(const k in ROLES)ROLES[k].block=keep.block[k]*c.block},masuk:()=>{endCut();stage.classList.remove('pej');van.visible=cigar.visible=phone.visible=money.visible=false;senjataKe=null},
   mulaMain(n){plan(false);for(const o of all){o.ai=null;o.duelB=null;o.stop=0;o.inv=o.rival?0:.5}player.rageT=0;player.stam=100;director.reset([.1,.6]);gang.t=0;buffer.length=0;inp.block=false;cm.yaw=0;cm.dist=CAM.near;cm.out=1;cm.rate=0;aim();blend=0;cam.fov=CAM.fov;cam.updateProjectionMatrix();end.hidden=true;end.className='';st=n;t=0;store({cp:wave})},
   tamatTempat(){st='win';t=0;buffer.length=0;inp.block=false;player.release()},
@@ -370,4 +371,4 @@ export async function createMission2(g){
  function habis(judul,anak,shot,on){thaw();K.buang();K.bersih();sari(sub);stage.classList.add('cut');$('m2skip').style.display='none';st='done';t=0;on();cut={t:0,k:0,list:[{d:1e9,s:{...shot,over:30}}]};beat=0;panel('win',judul,anak,[['Teruskan',()=>fadeTo(()=>{quit();if(m1?.save)m1.resume();else goHome()})]]);snd.play('sl',.8);snd.play('dp',.7)}
  const watakLuar=(w,s)=>{s.flipY=false;s.generateMipmaps=true;s.minFilter=THREE.LinearMipmapNearestFilter;for(const n in w.looks){w.looks[n].sheet=s;w2.looks[n]=w.looks[n];LOOK.push(n)}};
  function badge(){const b=$('m2');if(!b)return;b.disabled=!open();b.querySelector('small').textContent=!open()?'Sampai ke markas dahulu':save.cp?'Sambung: '+(save.cp>4?namaCp(save.cp):save.cp===4?'pejabat taukeh':'gelombang '+save.cp):save.done?'Selesai ✓':'Belum selesai';$('m2new').hidden=!save.cp}badge();$('gomis').addEventListener('click',badge);
- return{K2,H,mulaLuar,habis,watakLuar,kad:{cigar,money,phone,van},baring,rebah,diri,set luar3(f){luar3=f},get luar(){return M3},open,g,dress,fight,start,quit,tick,view,skip,to,run,MISI2,hero:()=>hero,song,get active(){return active()},get state(){return st},get beat(){return beat},get wave(){return wave},tamat:()=>{H.tamatTempat()},get place(){return place0?.name},get tempat(){return place0},get frozen(){return frozen>0},get save(){return save},get allyKo(){return allyKo},get lite(){return lite},lighten,get cut(){return cut},K,CUTS:{INTRO,T2,T3,LAST,BOSS,TIKAM,M5:MASUK[5],M6:MASUK[6],M7:MASUK[7],M8:MASUK[8],M9:MASUK[9],JATUH,AKHIR}}}
+ return{K2,H,mulaLuar,habis,watakLuar,kad:{cigar,money,phone,van},baring,rebah,diri,set luar3(f){const lama=luar3;luar3=lama?d=>{const a=f(d),b=lama(d&&!a);return a||b}:f},get luar(){return M3},open,g,dress,fight,start,quit,tick,view,skip,to,run,MISI2,hero:()=>hero,song,get active(){return active()},get state(){return st},get beat(){return beat},get wave(){return wave},tamat:()=>{H.tamatTempat()},get place(){return place0?.name},get tempat(){return place0},get frozen(){return frozen>0},get save(){return save},get allyKo(){return allyKo},get lite(){return lite},lighten,get cut(){return cut},K,CUTS:{INTRO,T2,T3,LAST,BOSS,TIKAM,M5:MASUK[5],M6:MASUK[6],M7:MASUK[7],M8:MASUK[8],M9:MASUK[9],JATUH,AKHIR}}}

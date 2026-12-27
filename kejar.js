@@ -44,7 +44,7 @@ export const tarikan=(d,had)=>{const k=Math.max(0,1-d/had);return k*(2-k)};
 export const KEJAR={
  lari:4.3,           // laju lari dalam lorong (jalan biasa 3.07)
  lariDataran:4.3,   // laju dalam babak pistol
- pulih:38,           // nyawa pulang selepas setiap halangan orang
+ pulih:15,           // nyawa pulang selepas setiap halangan orang
  tempat:{
   // temu: pada: Along sampai z ini, orang mula menyerang. diri: tempat mereka berdiri. sorok: muncul dari tepi. ally: berapa rakan boleh tumbangkan
   lorong1:{cp:5,nama:'Belakang kelab',mula:[0,1],barang:{kayu:[[-2.2,-20.5]],botol:[[2.1,-33],[-2.2,-43]]},
@@ -197,7 +197,7 @@ export function kejar(h){
  function sasaran(){const p=player;return P.lihat>.1||P.dedah>0?V(p.pos.x,1.2,p.pos.z):V(P.cari=damp(P.cari??p.pos.x,p.pos.x+Math.sin(h.t*1.3)*3,1.5,.016),.4,p.pos.z-1)}
  function turun(){const c=KEJAR.dataran.turun;P.turun=1;lawan=c;h.cfg=c;atur(c);h.sifarAlly();bersih();kata('Taukeh','Turun! Cari diorang dalam gelap tu!');kata('Jai','Dia takut kena orang sendiri. Lawan sekarang!');for(const e of h.arms())hide(e);rivals.forEach((o,k)=>{if(!c.looks[k]){o.man.visible=false;return}puts(o,c.diri[k],-PI/2);dress(o,c.looks[k]);o.diam=false;o.vs=null;if(c.arms[k])senjata(o,c.arms[k])});snd.play('wk',1);for(const o of trio())bangun(o);h.director.reset([.4,1])}
  function tembakTick(dt){const p=player,B=bos(),K=KEJAR.pistol,z=zon(p.pos.x,p.pos.z,.1);P.dedah=Math.max(0,P.dedah-dt);const gel=z>=0&&P.dedah<=0&&!(pegangBotol()&&hala.id!==null);P.gelap=gel;
-  if(P.turun===1){const l=lawan.looks.length,n=rivals.slice(0,l).filter(o=>o.hp<=0).length;tulis(`Orang taukeh: <b>${n}/${l}</b>`);butang('');P.lihat=0;P.naik=1;if(n>=l){P.turun=2;lawan=null;h.cfg=null;p.release();for(const o of trio())o.hp=Math.min(100,o.hp+40);P.s='rehat';P.t=2.4;P.peluru=K.peluru;kata('Taukeh','Tak guna! Semua tak guna!');kata('Jai','Balik dalam gelap! Dia nak tembak balik!');tulis('<b>Rapat masa dia isi peluru</b>')}return}
+  if(P.turun===1){const l=lawan.looks.length,n=rivals.slice(0,l).filter(o=>o.hp<=0).length;tulis(`Orang taukeh: <b>${n}/${l}</b>`);butang('');P.lihat=0;P.naik=1;if(n>=l){P.turun=2;lawan=null;h.cfg=null;p.release();for(const o of trio())o.hp=Math.min(100,o.hp+(o.isP?KEJAR.pulih:40));P.s='rehat';P.t=2.4;P.peluru=K.peluru;kata('Taukeh','Tak guna! Semua tak guna!');kata('Jai','Balik dalam gelap! Dia nak tembak balik!');tulis('<b>Rapat masa dia isi peluru</b>')}return}
   P.lihat=clamp(P.lihat+(gel?-dt*2.2:dt),0,1.2);if(z>P.baris&&z<4||z>=4&&P.baris<4){P.baris=Math.max(P.baris,Math.min(z,4));if(P.baris===2&&!P.turun){turun();return}if(P.baris===4&&P.fasa==='pistol'){h.tamatTempat(8);return}if(barks.length<1)kata('Jai',['','Bagus. Tunggu dia habis peluru lagi.','','Dua lagi, Along. Peti botol depan tu.'][P.baris]||'Rapat lagi.')}
   if(buffer.length){buffer.length=0;aksi()}if(!p.down&&p.hp>0)P.fasa==='pistol'?pistolTick(dt,K,B):botolTick(dt,B);
   B.pos.x=damp(B.pos.x,P.x,3,dt);B.pos.z=ZB;B.pos.y=damp(B.pos.y,P.naik?BUMBUNG:BUMBUNG-.95,9,dt);B.yaw=Math.atan2(p.pos.x-B.pos.x,p.pos.z-B.pos.z)}

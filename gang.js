@@ -1,6 +1,6 @@
 // Two friends who fight beside the player, and who each rival goes for. Orders change what the friends do:
 // serang = go and fight, ikut = stay close and cover the player's back, pecah = scatter and draw rivals away.
-import {GANG,CROWD,FIGHT} from './tuning.js';
+import {BIJAK,GANG,CROWD,FIGHT} from './tuning.js';
 import * as area from './kawasan.js';
 const wrap=a=>((a+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI,rnd=([a,b])=>a+Math.random()*(b-a),clamp=(v,a,b)=>v<a?a:v>b?b:v;
 const up=o=>o.man.visible&&o.hp>0&&!(o.st==='fall'&&o.d.ko);
@@ -15,9 +15,9 @@ export class Gang{
   const quota=new Map([[player,GANG.onPlayer[this.order]],...live.map(m=>[m,GANG.onMate[this.order]])]),load=new Map([...quota.keys()].map(k=>[k,0])),alive=rivals.filter(up);
   const keep=o=>o.vs&&quota.has(o.vs)&&now<(o.vsUntil||0);for(const o of alive)if(keep(o))load.set(o.vs,load.get(o.vs)+1);
   for(const o of alive){if(keep(o)&&load.get(o.vs)<=quota.get(o.vs))continue;if(keep(o))load.set(o.vs,load.get(o.vs)-1);if(o.st==='hold'||o.st==='atk'){load.set(o.vs||player,(load.get(o.vs||player)||0)+1);continue}
-   let best=player,s0=1e9;for(const [t,q] of quota){const s=o.dist(t)+Math.max(0,load.get(t)+1-q)*6;if(s<s0){s0=s;best=t}}o.vs=best;o.vsUntil=now+rnd(GANG.stick);load.set(best,load.get(best)+1)}}
+   let best=player,s0=1e9;for(const [t,q] of quota){const s=o.dist(t)+Math.max(0,load.get(t)+1-q)*6-(o.otak&&CROWD.bijak&&t===player?BIJAK.pilih:0);if(s<s0){s0=s;best=t}}o.vs=best;o.vsUntil=now+rnd(GANG.stick);load.set(best,load.get(best)+1)}}
  // struck by someone else: often turn on them
- provoked(o,from,now){if(this.on&&o.rival&&from.mate&&o.vs!==from&&Math.random()<.6){o.vs=from;o.vsUntil=now+rnd(GANG.stick)}}
+ provoked(o,from,now){if(this.on&&o.rival&&from.mate&&o.vs!==from&&!(o.otak&&CROWD.bijak)&&Math.random()<.6){o.vs=from;o.vsUntil=now+rnd(GANG.stick)}}
  go(o,c,x,z,run){const dx=x-o.pos.x,dz=z-o.pos.z,l=Math.hypot(dx,dz);if(l<.15)return l;const m=run?1:clamp(l,.4,.62);c.x=dx/l*m;c.z=dz/l*m;c.face=null;return l}
  // one fighter against another, used by friends and by the rivals who face them
  duel(o,e,dt,now,c,calm=1){const B=this.brain(o),d=o.dist(e),a=o.to(e),fx=Math.sin(a),fz=Math.cos(a);c.face=a;if(d<4.5)o.guard=Math.max(o.guard,.5);B.atk-=dt;B.think-=dt;const tick=B.think<=0;if(tick)B.think=rnd(CROWD.think);

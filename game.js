@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {clone} from 'three/addons/utils/SkeletonUtils.js';
-import {CANGKUNG,ROOM,MOVE,CAM,FIGHT,ATTACKS,COMBO,HOLD,CROWD,ROLES,LIFE,PLAYER_PROFILE,PICK,THROW,WEAPONS,RAGE,FINISH,GANG,ORDERS,LIGHT,LIFT} from './tuning.js';
+import {NYAWA,BIJAK,GARANG,CANGKUNG,ROOM,MOVE,CAM,FIGHT,ATTACKS,COMBO,HOLD,CROWD,ROLES,LIFE,PLAYER_PROFILE,PICK,THROW,WEAPONS,RAGE,FINISH,GANG,ORDERS,LIGHT,LIFT} from './tuning.js';
 import * as area from './kawasan.js';
 import {createItems} from './items.js';
 import {Gang} from './gang.js';
@@ -13,8 +13,12 @@ import {createHome} from './home.js';
 import {createMission} from './misi.js';
 import {createMission2} from './misi2.js';
 import {createMission3} from './misi3.js';
+import {createMission4} from './misi4.js';
 import {createBandar} from './bandar.js';
+import {awamJalan} from './awam.js';
 import {createLompat,klipTerbang,LOMPAT} from './lompat.js';
+import {createTangkap} from './tangkap.js';
+import {createBayang} from './bayang.js';
 const $=i=>document.getElementById(i),{clamp,damp,lerp}=THREE.MathUtils,V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z);
 const wrap=a=>((a+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI,rnd=(a,b)=>a+Math.random()*(b-a);
 const NAMES=['Jeb','Kai','Bob'];
@@ -102,18 +106,18 @@ const ringGeo=new THREE.PlaneGeometry(1.24,1.24).rotateX(-Math.PI/2),ringMat=kin
  vertexShader:'varying vec2 p;void main(){p=position.xz;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
  fragmentShader:`varying vec2 p;uniform float hp,kind,glow,ko;void main(){float r=length(p),a=atan(p.x,-p.y)/6.28318+.5;float w=smoothstep(.40,.415,r)*(1.-smoothstep(.485,.5,r)),e=smoothstep(.52,.535,r)*(1.-smoothstep(.565,.58,r))*step(.5,kind);
  vec3 c=mix(mix(vec3(.85,.12,.06),vec3(.92,.72,.1),smoothstep(.1,.5,hp)),vec3(.25,.75,.2),smoothstep(.5,.9,hp));float on=step(a,hp);
- vec3 edge=kind>1.5?vec3(.35,.62,1.):vec3(.95,.92,.8);edge=mix(edge,vec3(1.,.25,.08),glow);if(ko>.5){c=vec3(1.);}
+ vec3 edge=kind>1.5?vec3(.35,.62,1.):vec3(.95,.92,.8);edge=mix(edge,vec3(1.,.25,.08),glow);if(kind<.5)c=mix(c,vec3(1.,.12,.03),glow);if(ko>.5){c=vec3(1.);}
  gl_FragColor=vec4(mix(mix(vec3(.05),c,on),edge,e),max(w*mix(.45,.9,on),e*mix(.6,1.,max(glow,ko-.5)))*${area.NIGHT.ring.toFixed(2)});}`});
 
 // ---------- fighters
 let proto,clips,maps,vest2;const all=[];let player,time=0,kos=0,foesOn=true,lullT=0;const director=new CombatDirector;
 const LOCO=['idle','guard','walk','walkn','walkb','run','stl','str','back','hurt','batg'],GEST=['look','nerv','neck','arms','dust'],ONE=[...new Set([...Object.values(ATTACKS).map(a=>a.clip),...GEST,'hitc','hith','fallb','falls','ko','kof','getup','swing','knee','dodl','dodr','dodb','roll','taunt','angry','throw','slam','pick','win','lift','fallb','spin'])];
 // what each state may lead to by choice. Being hit, grabbed or knocked down can interrupt anything (see force)
-const NEXT={lompat:['move'],terkam:['move'],kena:['move'],move:['lompat','terkam','atk','block','dodge','reach','taunt','move','pick','throw','rage','fin','lift'],block:['move','dodge','reach','atk','pick','throw','rage','fin'],atk:['move','atk','rage'],pick:['move'],throw:['move'],lift:['carry','move'],carry:['heave','move'],heave:['move','rec'],up:['move'],rage:['move','fin'],fin:['move'],vic:['move'],reach:['move','hold'],hold:['move','rec','fin','rage','lift'],rec:['move'],dodge:['move'],taunt:['move','atk','block'],hit:['move'],fall:['getup'],getup:['move'],held:['move']};
+const NEXT={cekup:['move'],cekup2:['move'],dicekup:['move'],lompat:['move'],terkam:['move'],kena:['move'],move:['lompat','terkam','atk','block','dodge','reach','taunt','move','pick','throw','rage','fin','lift'],block:['move','dodge','reach','atk','pick','throw','rage','fin'],atk:['move','atk','rage'],pick:['move'],throw:['move'],lift:['carry','move'],carry:['heave','move'],heave:['move','rec'],up:['move'],rage:['move','fin'],fin:['move'],vic:['move'],reach:['move','hold'],hold:['move','rec','fin','rage','lift'],rec:['move'],dodge:['move'],taunt:['move','atk','block'],hit:['move'],fall:['getup'],getup:['move'],held:['move']};
 let ids=0;
 class Fighter{
  constructor(look,rival,role,mate){this.mate=!!mate;this.isP=!rival&&!mate;this.item=null;this.rage=0;this.rageT=0;this.id=(rival?'R':'P')+ids++;this.rival=rival;this.role=role;this.man=clone(proto);this.man.rotation.order='YXZ';this.mesh=[];const ms=[];this.man.traverse(m=>{if(m.isSkinnedMesh)ms.push(m)});
-  for(const m of ms){const i=+m.name.match(/\d/)[0];m.material=charMat(maps[i],vest2,rival?1:0);m.frustumCulled=false;const s=new THREE.SkinnedMesh(shade[i],shadowMat);s.bind(m.skeleton,m.bindMatrix);s.frustumCulled=false;s.renderOrder=1;m.parent.add(s);this.body=m.parent;this.mesh.push([i,m,s])}
+  for(const m of ms){const i=+m.name.match(/\d/)[0];m.material=charMat(maps[i],vest2,rival?1:0);m.frustumCulled=false;const s=new THREE.SkinnedMesh(shade[i],shadowMat);s.bind(m.skeleton,m.bindMatrix);s.frustumCulled=false;s.renderOrder=1;this.body=m.parent;this.mesh.push([i,m,s])}
   this.b={};this.bl=[];this.man.traverse(o=>{if(o.isBone){this.b[o.name.replace('Bip01_','')]=o;this.bl.push(o)}});const nb=this.bl.length;this.raw=null;this.shown=[...Array(nb)].map(()=>new THREE.Quaternion);this.off=[...Array(nb)].map(()=>new THREE.Quaternion);this.shownP=V();this.offP=V();this.offT=9;this.offL=1;
   this.mx=new THREE.AnimationMixer(this.man);this.A={};this.w={};for(const c of clips)this.A[c.name]=this.mx.clipAction(c);
   for(const k of LOCO){this.w[k]=k==='idle'?1:0;this.A[k].play()}for(const k in PACE)this.A[k].timeScale=0;for(const k of['idle','guard','hurt'])this.A[k].time=Math.random()*this.A[k].getClip().duration;
@@ -121,13 +125,13 @@ class Fighter{
   this.pos=V();this.v=V();this.kb=V();this.yaw=0;this.turn=0;this.ph=Math.random();this.guard=0;this.leanX=this.leanZ=0;this.jolt=V();this.blockW=0;this.grabW=0;this.flash=0;this.c={x:0,z:0,face:null,block:false};this.recent=[];this.man.updateMatrixWorld(true);this.life=new Life(this,rival?ROLES[role].profile:PLAYER_PROFILE[look]);
   this.feet=['L','R'].map(k=>({k,off:V(),lock:null}));this.fresh();this.hipR=0;this.load=null;this.vy=0;this.look(look);scene.add(this.man);
   this.ring=new THREE.Mesh(ringGeo,ringMat(rival?0:mate?2:1));this.ring.renderOrder=2;this.ring.position.y=.014;scene.add(this.ring);this.barT=0;for(const m of this.mesh)m[1].material.uniforms.rim.value.set(...(rival?[.42,.36,.16]:[.2,.23,.28]))}
- fresh(){this.hp=100;this.stam=FIGHT.stamMax;this.inv=0;this.stop=0;this.kds=[];this.grabCd=0;this.st='move';this.sT=0;this.d={};this.one=null;this.ai=null;this.duelB=null;this.vs=null;this.pos.y=0;this.vy=0;this.help=0;this.life.reset()}
+ fresh(){this.hp=100;this.stam=FIGHT.stamMax;this.inv=0;this.stop=0;this.kds=[];this.grabCd=0;this.st='move';this.sT=0;this.d={};this.one=null;this.ai=null;this.pecut=1;this.duelB=null;this.vs=null;this.pos.y=0;this.vy=0;this.help=0;this.life.reset()}
  look(i){this.who=i;if(!this.rival)this.life.setProfile(PLAYER_PROFILE[i]);for(const [k,m,s] of this.mesh)m.visible=s.visible=k===i}
  // chosen change of state: refused if NEXT does not list it
  set(s,d){if(!NEXT[this.st].includes(s)){stats.refused++;return false}return this.force(s,d)}
  force(s,d){this.st=s;this.sT=0;this.d=d||{};return true}
  get down(){return this.st==='fall'||this.st==='getup'}
- get busy(){return this.st==='terkam'||this.st==='kena'||this.st==='up'||this.st==='fin'||this.st==='vic'||this.st==='rage'}
+ get busy(){return this.st==='cekup'||this.st==='cekup2'||this.st==='dicekup'||this.st==='terkam'||this.st==='kena'||this.st==='up'||this.st==='fin'||this.st==='vic'||this.st==='rage'}
  // how hard this one hits, and how much of a blow gets through to them
  get power(){return this.rageT>0?RAGE.power:this.mate?GANG.power:1}
  get takes(){return this.rival?1:FIGHT.playerTakes*(this.rageT>0?RAGE.takes:1)}
@@ -192,7 +196,9 @@ class Fighter{
   if(this.st==='block'&&Math.abs(back)<1.4&&a.type!=='tackle'){
    if(this.sT<FIGHT.parry&&!this.d.spent){this.d.spent=1;from.stagger(this,FIGHT.parryStun,2.2);this.stam=Math.min(100,this.stam+12);if(this.isP)say('Tangkis!');return'parry'}
    this.hp=Math.max(1,this.hp-dmg*.1);this.stam-=a.dmg*1.1;this.restT=.8;this.kb.copy(dir).multiplyScalar(a.kb*.6);this.jolt.copy(dir).multiplyScalar(.35);this.life.knock(dir,.9);from.kb.addScaledVector(dir,-1.1);
-   if(this.stam<=0){this.stam=0;this.stagger(from,.9,1.5);if(this.isP)say('Tahanan pecah')}return'block'}
+   if(this.stam<=0){this.stam=0;this.stagger(from,.9,1.5);if(this.isP)say('Tahanan pecah')}else if(this.rival&&from.isP)director.ditahan(this,time);return'block'}
+  // his answer to a blocked blow is not stopped by a light one: block it, step aside or grab him
+  if(this.d.balas&&this.st==='atk'&&this.phase==='startup'&&a.type==='light'&&this.hp>dmg){this.hp-=dmg;this.jolt.copy(dir).multiplyScalar(.5);this.life.knock(dir,1);return'hit'}
   // in a rage blows do not stop you
   if((this.rageT>0||this.load&&a.type==='light')&&this.hp>dmg){this.hp-=dmg;this.jolt.copy(dir).multiplyScalar(.5);this.kb.addScaledVector(dir,.6);return'hit'}
   this.release();this.hp=Math.max(0,this.hp-dmg);this.kb.copy(dir).multiplyScalar(a.kb);
@@ -242,7 +248,7 @@ class Fighter{
  finish(){if(!this.free&&this.st!=='hold')return false;const e=this.finishTarget();if(!e)return false;if(this.held)this.let(e);if(e.heldBy)e.release();if(e.held)e.release();items.drop(this);items.drop(e);const F=FINISH[this.life.pr.fight];if(!this.set('fin',{F,i:-1,e}))return false;e.stopOne();e.force('vic',{by:this});e.kb.set(0,0,0);this.v.set(0,0,0);director.tokens.release(e.id);say(F.name,1.3);return true}
 
  // ----- movement: x,z = direction in the world, face = angle to keep facing (side steps) or null
- move(dt,wx,wz,face){const mag=Math.min(1,Math.hypot(wx,wz)),M=MOVE,L=this.life,k1=L.speed*(this.load?LIFT.slow:this.item?.k.slow||1)*(this.rageT>0?1.06:1);let turn=0;
+ move(dt,wx,wz,face){const mag=Math.min(1,Math.hypot(wx,wz)),M=MOVE,L=this.life,k1=(this.pecut||1)*L.speed*(this.load?LIFT.slow:this.item?.k.slow||1)*(this.rageT>0?1.06:1);let turn=0;
   if(face!=null){turn=wrap(face-this.yaw)*(1-Math.exp(-10*dt));const k=mag?M.strafeMax*k1/Math.max(mag,.6):0;this.approach(wx*k,wz*k,dt)}
   else{const sp=Math.hypot(this.v.x,this.v.z);let want=mag<.12?0:mag<.7?M.walk*clamp(mag/.55,.6,1.15):M.run*clamp(mag,.85,1);want*=k1;
    if(mag>=.12){const d=wrap(Math.atan2(wx,wz)-this.yaw),ad=Math.abs(d);
@@ -264,7 +270,7 @@ class Fighter{
  walls(){const rad=this.load?1.05:.45,p=this.pos,k=this.kb,mid=this.d.air||this.st==='fall'&&this.d.toss?at(this.b.Spine1,_m).sub(this.man.position):_m.set(0,0,0);for(let i=0,c;i<3&&(c=area.hit(p.x+mid.x,p.z+mid.z,rad,p.y));i++){const nx=c.nx,nz=c.nz;p.x+=nx*(c.depth+1e-4);p.z+=nz*(c.depth+1e-4);const v=-(k.x*nx+k.z*nz);if(v>2&&(this.st==='fall'||this.st==='hit')&&!this.d.wall){this.d.wall=1;this.hp=Math.max(this.d.ko||!this.rival?Math.min(this.hp,1):0,this.hp-Math.min(12,v*2.2)*this.takes);if(this.rival&&this.dist(player)<4)player.gain(RAGE.wall);this.barT=3;k.multiplyScalar(-.18);this.jolt.set(0,0,0);this.jolt.set(-nx*1.6,0,-nz*1.6);_h.set(p.x-nx*(rad-.08),1.1,p.z-nz*(rad-.08));puff(_h,1);snd.play('wl',1,this.pos);shake(this.yaw,.8);this.stop=.06;stats.wall++;happened(this,time);
     if(this.st==='hit')this.d.len=Math.max(this.d.len,this.sT+.55);if(this.hp<=0&&!this.d.ko){if(this.st==='fall'){this.d.ko=true;if(this.rival)koed()}else this.fall(null,'falls')}}else if(v>0){k.x+=nx*v;k.z+=nz*v}}}
  animate(dt){const f=this.fwd(_x),sp=Math.hypot(this.v.x,this.v.z),fv=this.v.x*f.x+this.v.z*f.z,lv=this.v.x*f.z-this.v.z*f.x,loco=this.st==='move'||this.st==='block'||this.st==='carry',club=this.club?1:0;
-  const mv=loco?clamp(sp/.6,0,1):0,run=clamp((sp-MOVE.walk*1.15)/(MOVE.run-MOVE.walk*1.5),0,1),n=sp*sp||1,ff=fv>0?fv*fv/n:0,bb=fv<0?fv*fv/n:0,l=lv>0?lv*lv/n:0,rr=lv<0?lv*lv/n:0,g=this.guard>0||this.st==='block'?1:0,held=this.st==='held'||this.d.dizzy?1:0,T=this.T||(this.T={});
+  const mv=loco?clamp(sp/.6,0,1):0,run=clamp((sp-MOVE.walk*1.15)/(MOVE.run-MOVE.walk*1.5),0,1),n=sp*sp||1,ff=fv>0?fv*fv/n:0,bb=fv<0?fv*fv/n:0,l=lv>0?lv*lv/n:0,rr=lv<0?lv*lv/n:0,g=this.guard>0||this.st==='block'?1:0,held=this.st==='held'||this.st==='dicekup'||this.d.dizzy?1:0,T=this.T||(this.T={});
   const L=this.life,lp=L.limp*.85,ache=held?1:clamp(Math.max(L.inj*.35,L.wince>0?.5:0),0,.6),wk=mv*ff*(1-run);
   T.hurt=(1-mv)*ache;T.idle=(1-mv)*(1-g)*(1-ache);T.guard=(1-mv)*g*(1-ache);T.batg=club*T.guard;T.guard-=T.batg;if(this.load){T.idle+=T.guard+T.hurt;T.guard=T.hurt=0}T.walk=T.walkn=0;T[L.pr.walk]=wk*(1-lp);T.walkb=wk*lp;this.A.idle.timeScale=1+L.fat*.7;this.A.guard.timeScale=L.pr.bounce*(1-L.inj*.25);T.run=mv*ff*run;T.back=mv*bb;T.str=mv*l;T.stl=mv*rr;
   // one move at a time drives the body. The join to the last one is carried by join() below
@@ -302,7 +308,7 @@ class Fighter{
  flail(){const t=time*9+this.ph*6,k=.38,h=at(this.b.Pelvis,_f),c=at(this.b.Spine2,_g).sub(h).normalize(),ax=_v1.set(-c.z,0,c.x);if(ax.lengthSq()<.1)return;ax.normalize();
   for(const [s,p] of [['L',0],['R',2.6]]){turnBone(this.b[s+'_Thigh'],_q.setFromAxisAngle(ax,(Math.sin(t+p)*.55)*k));turnBone(this.b[s+'_Calf'],_q.setFromAxisAngle(ax,-(Math.sin(t+p+1)*.5+.5)*k));turnBone(this.b[s+'_UpperArm'],_q.setFromAxisAngle(c,(Math.sin(t*.8+p*1.7)*.7)*k))}}
  // keep a foot that is on the floor exactly where it was put down
- plant(dt){const ok=!this.down&&this.pos.y<.02&&this.st!=='terkam'&&this.st!=='kena'&&this.st!=='held'&&this.st!=='dodge'&&this.st!=='vic'&&this.st!=='up';for(const F of this.feet){const foot=this.b[F.k+'_Foot'],p=at(foot,_f),low=p.y<.15;
+ plant(dt){const ok=!this.down&&!(this.st==='dicekup'&&this.d.S.f>1)&&this.pos.y<.02&&this.st!=='terkam'&&this.st!=='kena'&&this.st!=='held'&&this.st!=='dodge'&&this.st!=='vic'&&this.st!=='up';for(const F of this.feet){const foot=this.b[F.k+'_Foot'],p=at(foot,_f),low=p.y<.15;
   if(F.lock){F.off.set(F.lock.x-p.x,0,F.lock.z-p.z);if(!ok||p.y>.165||F.off.length()>.2)F.lock=null}
   else{F.off.multiplyScalar(Math.exp(-13*dt));if(ok&&low&&F.off.length()<.05){F.lock=V(p.x+F.off.x,0,p.z+F.off.z);this.tread()}}
   if(ok){p.add(F.off);p.y=Math.max(p.y,.1);if(F.off.lengthSq()>1e-6||p.y<=.1){foot.getWorldQuaternion(_fq);reach(this.b[F.k+'_Thigh'],this.b[F.k+'_Calf'],foot,p,1);foot.parent.getWorldQuaternion(_p);foot.quaternion.copy(_p.invert().multiply(_fq));foot.updateMatrixWorld(true)}}}}
@@ -333,8 +339,11 @@ class Fighter{
   if(this.binW>.02){const c=at(this.b.Spine1,V());for(const [k,s] of SIDES)reach(this.b[k+'_UpperArm'],this.b[k+'_Forearm'],this.b[k+'_Hand'],_h.copy(c).addScaledVector(f,.43).addScaledVector(l,s*.25),this.binW,down)}
   if(this.grabW>.02){const o=this.held;for(const [k,s] of SIDES){const t=o?at(o.b.Spine2,_h).addScaledVector(f,-.13).addScaledVector(l,s*.13):at(this.b.Spine2,_h).addScaledVector(f,.55).addScaledVector(l,s*.14);t.y+=.09;reach(this.b[k+'_UpperArm'],this.b[k+'_Forearm'],this.b[k+'_Hand'],t,this.grabW*(k==='R'?this.rW:1),down)}}
   if(this.heldW>.02&&this.heldBy)for(const k of['L','R']){const o=k==='L'?'R':'L',t=at(this.heldBy.b[o+'_Forearm'],_h).lerp(at(this.heldBy.b[o+'_Hand'],_g),.55);t.y-=.03;reach(this.b[k+'_UpperArm'],this.b[k+'_Forearm'],this.b[k+'_Hand'],t,this.heldW*.9,down)}}
- showRing(dt){const R=this.ring,u=R.material.uniforms,ko=this.hp<=0;R.visible=this.man.visible&&(!this.rival||!ko);if(!R.visible)return;R.position.x=this.pos.x;R.position.z=this.pos.z;if(this.down){const h=at(this.b.Spine,_h);R.position.x=h.x;R.position.z=h.z}R.rotation.y=cm.yaw;
-  this.hpS=damp(this.hpS??1,ko&&this.mate?clamp(this.help/GANG.helpTime,.02,1):this.hp/100,10,dt);u.hp.value=this.hpS;u.ko.value=ko&&this.mate?.6+.4*Math.sin(time*6):0;u.glow.value=this.rageT>0||this.isP&&this.rage>=RAGE.max?.6+.4*Math.sin(time*8):0;const s=1+Math.max(0,this.flash)*.15;R.scale.set(s,1,s)}
+ showRing(dt){const R=this.ring,u=R.material.uniforms,ko=this.hp<=0;R.visible=this.man.visible&&(!this.rival||!ko)&&this.st!=='cekup'&&this.st!=='cekup2'&&this.st!=='dicekup';if(!R.visible)return;R.position.x=this.pos.x;R.position.z=this.pos.z;if(this.down){const h=at(this.b.Spine,_h);R.position.x=h.x;R.position.z=h.z}R.rotation.y=cm.yaw;
+  this.hpS=damp(this.hpS??1,ko&&this.mate?clamp(this.help/GANG.helpTime,.02,1):this.hp/100,10,dt);u.hp.value=this.hpS;u.ko.value=ko&&this.mate?.6+.4*Math.sin(time*6):0;u.glow.value=this.rageT>0||this.isP&&this.rage>=RAGE.max?.6+.4*Math.sin(time*8):0;let s=1+Math.max(0,this.flash)*.15;
+  // about to answer a blocked blow: his ring swells and burns, and the edge of his body lights up
+  if(this.rival){const b=this.d.balas&&this.st==='atk'&&this.phase==='startup'?1:0;if(b||this.nyala){this.nyala=b;for(const m of this.mesh)m[1].material.uniforms.rim.value.set(...(b?BIJAK.nyala:[.42,.36,.16]))}u.glow.value=b;if(b){s=1.45+.12*Math.sin(time*26)}}
+  R.scale.set(s,1,s)}
 }
 const _m=V(),_v1=V(),mid=(e,v)=>at(e.b.Pelvis,v).lerp(at(e.b.Spine2,_t),.5);
 // direction of a stick held in the right hand: out on the thumb's side
@@ -363,8 +372,8 @@ function carryLoads(dt){for(const o of all){const e=o.load;if(!e||e.st!=='up'){i
  m.position.copy(T).sub(at(e.b.Pelvis,_g));e.pos.set(T.x,0,T.z);e.yaw=o.yaw+Math.PI;m.updateMatrixWorld(true);e.keep(at(e.bl[0],_g))}}
 // height of the hips in a clip at a given moment
 const hipsAt=(name,t)=>{const k=clips.find(c=>c.name===name).tracks.find(t=>/position$/.test(t.name)),n=k.times.length;let i=0;while(i<n-1&&k.times[i]<t)i++;return k.values[i*3+1]};
-const _f=V(),_g=V(),_h=V(),SIDES=[['L',1],['R',-1]],UP=V(0,1,0),_fq=new THREE.Quaternion,STEP0={run:-.05,walkn:-.075},PACE={walk:MOVE.walk,walkn:1.402,walkb:.713,run:4.0,stl:MOVE.strafe,str:MOVE.strafe,back:MOVE.back},FREE={move:1,block:1,carry:1,up:1};
-const LIMBS=['L_Hand','R_Hand','L_Foot','R_Foot'],JOIN={lompat:.13,terkam:.12,kena:.1,hit:.07,fall:.12,atk:.13,dodge:.11,getup:.34,lift:.3,heave:.2,vic:.08,fin:.13,throw:.14,pick:.22,hold:.12,rage:.13,taunt:.3},_jq=new THREE.Quaternion,_jp=new THREE.Quaternion,_jv=V(),BUMP={move:1,block:1,taunt:1};
+const _f=V(),_g=V(),_h=V(),SIDES=[['L',1],['R',-1]],UP=V(0,1,0),_fq=new THREE.Quaternion,STEP0={run:-.05,walkn:-.075},PACE={walk:MOVE.walk,walkn:1.402,walkb:.713,run:4.0,stl:MOVE.strafe,str:MOVE.strafe,back:MOVE.back},FREE={move:1,block:1,carry:1,up:1,cekup:1,cekup2:1,dicekup:1};
+const LIMBS=['L_Hand','R_Hand','L_Foot','R_Foot'],JOIN={cekup:.24,cekup2:.24,dicekup:.2,lompat:.13,terkam:.12,kena:.1,hit:.07,fall:.12,atk:.13,dodge:.11,getup:.34,lift:.3,heave:.2,vic:.08,fin:.13,throw:.14,pick:.22,hold:.12,rage:.13,taunt:.3},_jq=new THREE.Quaternion,_jp=new THREE.Quaternion,_jv=V(),BUMP={move:1,block:1,taunt:1};
 const koed=()=>{kos++;player.gain(RAGE.ko)};
 const stats={tandem:0,refused:0,stuck:0,wall:0};
 
@@ -399,7 +408,7 @@ const STEP={
  atk(o,dt,c,d){const a=d.a,t=o.one.time;
   if(d.tg&&t<a.t&&!d.tg.down||a.type==='ground'&&d.tg)d.aim=o.to(d.tg);
   // the warning: the first part of the wind-up is drawn out, and the attacker lights up
-  const s=a.from||0,w=(a.t-s)*.45;if(d.warn&&t<s+w){o.one.timeScale=w/(d.warn+w/a.in);o.flash=Math.max(o.flash,a.type==='heavy'?.55:.25)}else if(d.warn){d.warn=0;o.one.timeScale=a.in}
+  const s=a.from||0,w=(a.t-s)*.45;if(d.warn&&t<s+w){o.one.timeScale=w/(d.warn+w/a.in);o.flash=Math.max(o.flash,d.balas?.9:a.type==='heavy'?.55:.25)}else if(d.warn){d.warn=0;o.one.timeScale=a.in}
   if(t<a.t)o.swing(d.aim,16,dt);
   const f=o.fwd(_x),k=t<a.t+(a.type==='tackle'?a.act:0)?d.step:t<a.t+.12&&a.type!=='ground'?.5:0;o.v.set(f.x*k,0,f.z*k);
   if(!d.air&&t>a.t-.12){d.air=1;snd.play(a.two||a.type!=='light'?'wb':'wh',a.two?1.2:1,o.pos,a.two?1.1:1)}
@@ -436,13 +445,16 @@ function hitSound(res,a,it,o,p){if(res==='parry')snd.play('pr',1,p);else if(res=
  else if(a.wpn){snd.play(it?.k.club||!it?'bt':'ph',1,p);if(it&&!it.k.club)snd.play('wd',.4,p,1.5)}
  else{const foot=/terbang|kick|lowR|frR|round|midL|puntR|side|yokR|rnL|spin|knee/.test(a.clip);snd.play(foot?'kk':a.type==='light'?'pl':'ph',a.type==='light'?.9:1,p,a.type==='ground'?.85:1);if(a.type!=='light'||o.hp<=0)snd.play('dp',o.st==='fall'?1:.6,p)}}
 // steer clear of other gang members, but not while closing in to strike
-function space(o,c){if(o.st!=='move'||o.vs===player&&o.ai?.mode==='press'||o.rival&&o.dist(player)>4.6)return c;let x=0,z=0;for(const e of o.rival?rivals:mates){if(e===o||e.down||!e.man.visible)continue;const d=o.dist(e);if(d<LIFE.space&&d>.01){const k=(LIFE.space-d)/LIFE.space/d;x+=(o.pos.x-e.pos.x)*k;z+=(o.pos.z-e.pos.z)*k}}const l=Math.hypot(x,z);if(l>.08){c.x+=x/l*LIFE.spaceWeight;c.z+=z/l*LIFE.spaceWeight}return c}
+// mahu berjalan tetapi badan tidak bergerak (tersekat pada orang atau perabot): melangkah ke sisi sekejap, bergilir kiri dan kanan
+function lepasSekat(o,c,dt){const S=o.sekat||={x:0,z:0,t:0,s:0,a:1},m=Math.hypot(c.x,c.z);if(o.st!=='move'||m<.4||Math.hypot(o.pos.x-S.x,o.pos.z-S.z)>.22){S.x=o.pos.x;S.z=o.pos.z;S.t=0;if(!(S.s>0))return c}
+ S.t+=dt;if(S.s<=0&&S.t>.7){S.s=.5;S.a*=-1;S.t=0}if(S.s>0){S.s-=dt;const k=S.a*1.35,x=c.x*Math.cos(k)+c.z*Math.sin(k);c.z=-c.x*Math.sin(k)+c.z*Math.cos(k);c.x=x}return c}
+function space(o,c){if(o.st!=='move'||o.vs===player&&o.ai?.mode==='press'||o.rival&&o.dist(player)>4.6)return c;let x=0,z=0;for(const e of o.rival?rivals:mates){if(e===o||e.down||!e.man.visible)continue;const d=o.dist(e);if(d<(o.ruang||LIFE.space)&&d>.01){const k=((o.ruang||LIFE.space)-d)/LIFE.space/d;x+=(o.pos.x-e.pos.x)*k;z+=(o.pos.z-e.pos.z)*k}}const l=Math.hypot(x,z);if(l>.08){c.x+=x/l*LIFE.spaceWeight;c.z+=z/l*LIFE.spaceWeight}return c}
 // round walls, cars and columns, and through the gates
 function find(o,c,goal){if(o.st==='move'&&!o.fetch)area.guide(o.pos,c,goal?.pos);return c}
 // a friend left too far behind breaks off and runs back to the player
 function leash(o,c){const d=o.dist(player);o.far=d>(o.far?4:9);if(o.far){c.x=(player.pos.x-o.pos.x)/d;c.z=(player.pos.z-o.pos.z)/d;c.face=null;c.block=false}return c}
 function separate(){for(let i=0;i<all.length;i++)for(let j=i+1;j<all.length;j++){const a=all[i],b=all[j];if(!a.man.visible||!b.man.visible||a.down||b.down||a.held===b||b.held===a||a.st==='up'||b.st==='up'||a.busy&&b.busy)continue;let x=b.pos.x-a.pos.x,z=b.pos.z-a.pos.z,d=Math.hypot(x,z);if(d<.001){x=.01;d=.01}const m=a.rival&&b.rival?.8:.62;if(d<m){const cl=((a.v.x-b.v.x)*x+(a.v.z-b.v.z)*z)/d;if(cl>1.5&&BUMP[a.st]&&BUMP[b.st]){_h.set(x/d,0,z/d);b.life.bump(_h,cl*.55,a);a.life.bump(_h.negate(),cl*.3,b)}const k=(m-d)/d,s=a.busy||a.isP&&b.mate?0:b.busy?1:.5;a.pos.x-=x*k*s;a.pos.z-=z*k*s;b.pos.x+=x*k*(1-s);b.pos.z+=z*k*(1-s)}} // a friend steps aside for the player
- for(const o of all)if(!(o.pos.y>.05))area.push(o.pos)}
+ for(const o of all)if(!(o.pos.y>.05||o.s4))area.push(o.pos)}
 
 // ---------- impact: flash, dust, thud, a nudge of the camera, a buzz. All pooled
 const pool=(n,tex,color,blend)=>[...Array(n)].map(()=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(.42,.42),new THREE.MeshBasicMaterial({map:tex,color,transparent:true,depthWrite:false,blending:blend}));m.visible=false;m.t=0;m.renderOrder=4;scene.add(m);return m});
@@ -454,39 +466,44 @@ const effects=dt=>{for(const s of sparks)if(s.visible){s.t-=dt;s.visible=s.t>0;s
 const shake=(yaw,s)=>{const k=CAM.kick*s;cm.kick.set(Math.sin(yaw)*k,-k*.5,Math.cos(yaw)*k)},buzz=ms=>{try{navigator.vibrate?.(ms)}catch{}};
 const snd=createSound(),wake=()=>snd.wake();
 const lompat=createLompat({all,area,snd,at,reach,shake,buzz,puff,spark,ATTACKS,RAGE,koed,happened:(o,t)=>happened(o,t),now:()=>time,perlahan(){gerakT=LOMPAT.perlahan.masa}});Object.assign(STEP,lompat.STEP);
+const tangkap=createTangkap({area,snd,at,reach,turnBone,scene,puff,shake,buzz,jatuh:o=>items.drop(o)});Object.assign(STEP,tangkap.STEP);
 let sayT=0;const say=(t,s=.9)=>{$('say').textContent=t;$('say').style.opacity=1;sayT=s},tired=()=>{$('st').classList.add('low');say('Penat',.6)};
 
 // ---------- camera: high three-quarter view from behind that drifts round slowly and backs off for a crowd
-const cm={yaw:0,pitch:CAM.pitch,zoom:1,dist:CAM.near,look:V(0,.9,0),rate:0,hand:0,kick:V(),out:1};
-function camera(dt){const p=player,foes=all.filter(o=>o.rival&&o.man.visible&&o.hp>0&&o.dist(p)<6.5);cm.hand-=dt;
+const cm={yaw:0,pitch:CAM.pitch,pitchT:CAM.pitch,buru:null,bw:0,tw:0,zoom:1,dist:CAM.near,look:V(0,.9,0),rate:0,hand:0,kick:V(),out:1};
+function camera(dt){const p=player,foes=all.filter(o=>o.rival&&o.man.visible&&o.hp>0&&o.dist(p)<6.5);cm.hand-=dt;cm.pitch=damp(cm.pitch,cm.pitchT,14,dt);
  const sp=Math.hypot(p.v.x,p.v.z);let want=0;if(p.st==='move'&&sp>.6&&cm.hand<0){const d=wrap(p.yaw+Math.PI-cm.yaw),near=foes.some(o=>o.dist(p)<3.2)?.35:1;want=Math.sin(d)*CAM.turn*clamp(sp/MOVE.run,0,1)*near}
  cm.rate=damp(cm.rate,want,2.5,dt);cm.yaw+=cm.rate*dt;
  const t=V(p.pos.x-Math.sin(cm.yaw)*.45,.85,p.pos.z-Math.cos(cm.yaw)*.45);let spread=0;if(foes.length){const m=V();foes.forEach(o=>m.add(o.pos));m.divideScalar(foes.length).sub(p.pos).setY(0);m.multiplyScalar(CAM.crowd);if(m.length()>1.1)m.setLength(1.1);t.add(m)}
  if(p.st==='move')t.add(V(p.v.x,0,p.v.z).multiplyScalar(CAM.lookAhead));foes.forEach(o=>spread=Math.max(spread,Math.hypot(o.pos.x-t.x,o.pos.z-t.z)));
  // two views: close, low and tilted ahead while no rival is about, high and wide for a fight. out: 1 = walking view
  const go=all.some(o=>o.rival&&o.man.visible&&o.hp>0&&o.dist(p)<(cm.out>.5?6.5:8.5))?0:1;cm.out=damp(cm.out,go,go?1.1:2,dt);const W=CAM.walk,e=cm.out*cm.out*(3-2*cm.out);const base=lerp(CAM.near,W.dist,e);t.x-=Math.sin(cm.yaw)*W.ahead*e;t.z-=Math.cos(cm.yaw)*W.ahead*e;
- cm.look.x=damp(cm.look.x,t.x,4.2,dt);cm.look.z=damp(cm.look.z,t.z,4.2,dt);cm.look.y=lerp(.85,W.y,e);
+ // dikejar: bingkai melebar dan ditarik ke belakang, tetapi ruang di depan Along kekal
+ const buru=cm.buru?cm.buru.filter(o=>o.man.visible&&o.hp>0&&o.dist(p)<CAM.kejar.dalam):[],K=CAM.kejar;cm.bw=damp(cm.bw,buru.length?1:0,buru.length?K.masuk:K.keluar,dt);if(buru.length){const m=V();buru.forEach(o=>m.add(o.pos));m.divideScalar(buru.length).sub(p.pos).setY(0).multiplyScalar(K.belakang);if(m.length()>K.maks)m.setLength(K.maks);cm.bv=(cm.bv||V()).lerp(m,1-Math.exp(-3*dt))}else cm.bv?.multiplyScalar(Math.exp(-2*dt));if(cm.bv)t.addScaledVector(cm.bv,cm.bw);
+ // ditangkap: pusat gambar ialah kedua-dua badan, dilihat dari sisi
+ const F=tangkap.fokus(p),J=CAM.tangkap;cm.tw=damp(cm.tw,F?1:0,F?3.2:2.4,dt);if(F){cm.fx=F.x;cm.fz=F.z;if(F.f>1){const a=F.yaw+J.sudut,b=F.yaw-J.sudut,d1=wrap(a-cm.yaw),d2=wrap(b-cm.yaw);cm.pilih??=Math.abs(d1)<Math.abs(d2)?1:-1;cm.yaw+=wrap((cm.pilih>0?a:b)-cm.yaw)*(1-Math.exp(-J.putar*dt));cm.rate=0}cm.td=damp(cm.td||J.ronta,F.f>1?J.rebah:J.ronta,2,dt)}else{cm.pilih=null}if(cm.tw>.01&&cm.fx!=null){t.x=lerp(t.x,cm.fx,cm.tw);t.z=lerp(t.z,cm.fz,cm.tw)}
+ cm.look.x=damp(cm.look.x,t.x,4.2,dt);cm.look.z=damp(cm.look.z,t.z,4.2,dt);cm.look.y=lerp(lerp(.85,W.y,e),.55,cm.tw);
  let over=0;for(const o of foes)if(o.dist(p)<5.5){_t.set(o.pos.x,1.8,o.pos.z).project(cam);over=Math.max(over,Math.abs(_t.x)-.74,_t.y-.66);_t.set(o.pos.x,0,o.pos.z).project(cam);over=Math.max(over,-_t.y-.8)}
- const wd=clamp(Math.max(base+Math.max(0,spread-1.7)*.7,over>0?cm.dist*(1+over*1.6):over>-.12&&foes.length?cm.dist:0),base,CAM.far);cm.dist=damp(cm.dist,wd,wd>cm.dist?2.6:1.1,dt);const k=cm.dist*cm.zoom,q=cm.pitch+Math.max(0,cm.dist-CAM.near)*.018-W.tilt*e,c=Math.cos(q);
+ const wd=clamp(Math.max(base+Math.max(0,spread-1.7)*.7,over>0?cm.dist*(1+over*1.6):over>-.12&&foes.length&&cm.bw<.5?cm.dist:0),base,CAM.far)+K.undur*cm.bw;cm.dist=damp(cm.dist,wd,wd>cm.dist?2.6:1.1,dt);const k=lerp(cm.dist*cm.zoom,cm.td||0,cm.tw),q=lerp(Math.max(CAM.rendah,cm.pitch+Math.max(0,cm.dist-CAM.near)*.018-W.tilt*e),J.pitch+(cm.pitch-CAM.pitch)*.6,cm.tw),c=Math.cos(q);
  cam.position.set(cm.look.x+Math.sin(cm.yaw)*c*k,cm.look.y+Math.sin(q)*k,cm.look.z+Math.cos(cm.yaw)*c*k);cam.lookAt(cm.look);cm.kick.multiplyScalar(Math.exp(-16*dt));cam.position.add(cm.kick)}
 
 // ---------- one tick of the game
 const inp={x:0,y:0,block:false},buffer=[];let hud='';
 const bufferInput=k=>{if(player?.down)return;buffer.push({k,until:time+FIGHT.buffer});if(buffer.length>4)buffer.shift()};
 const wishYaw=()=>Math.hypot(inp.x,inp.y)>.25?cm.yaw+Math.PI-Math.atan2(inp.x,inp.y):undefined;
-let bandar=null,mission3=null,mission2=null,mission=null; // misi yang sedang dimainkan, lihat misi.js
+let orangJalan=null,bandar=null,mission4=null,mission3=null,mission2=null,mission=null; // misi yang sedang dimainkan, lihat misi.js
 let gerakT=0; // gerak perlahan sekejap, lompat.js
-function step(dt){if(gerakT>0){gerakT-=dt;dt*=LOMPAT.perlahan.kadar}if(mission?.tick(dt)||mission2?.tick(dt))return;time+=dt;const m=Math.min(1,Math.hypot(inp.x,inp.y)),a=cm.yaw+Math.PI-Math.atan2(inp.x,inp.y),c=player.c;c.face=null;c.x=m>.12?Math.sin(a)*m:0;c.z=m>.12?Math.cos(a)*m:0;c.block=inp.block;
+function step(dt){dt*=mission4?.kadar??1;if(gerakT>0){gerakT-=dt;dt*=LOMPAT.perlahan.kadar}if(mission?.tick(dt)||mission2?.tick(dt))return;time+=dt;const m=Math.min(1,Math.hypot(inp.x,inp.y)),a=cm.yaw+Math.PI-Math.atan2(inp.x,inp.y),c=player.c;c.face=null;c.x=m>.12?Math.sin(a)*m:0;c.z=m>.12?Math.cos(a)*m:0;c.block=inp.block;
  while(buffer.length&&buffer[0].until<time)buffer.shift();if(buffer.length&&player.act(buffer[0].k,wishYaw()))buffer.shift();
  let near=false,left=false;for(const o of all)if(o.rival&&o.man.visible){if(!o.down&&o.dist(player)<3.6)near=true;if(o.hp>0)left=true}if(near)player.guard=Math.max(player.guard,.6);
  player.update(dt,c);
  if(foesOn){gang.allot(rivals,player,mates,dt,time);onP.length=0;for(const o of rivals){if(o.vs===player||!gang.on)onP.push(o);else director.tokens.release(o.id)}director.update(onP,player,dt,time)}
- for(const o of rivals)if(o.man.visible){let k=o.c;if(gang.on&&o.vs&&o.vs!==player&&!director.brain(o).calm){k.x=k.z=0;k.face=null;k.block=false;if(!o.down&&o.hp>0&&o.st!=='held'){if(o.st==='hold')director.holding(o,o.held,time);else gang.duel(o,o.vs,dt,time,k,1.25)}}else k=director.think(o,player,dt,time,k);o.update(dt,find(o,arm(o,dt,space(o,k)),o.vs||player))}
- mates.forEach((o,i)=>{if(o.man.visible)o.update(dt,find(o,leash(o,arm(o,dt,space(o,gang.think(o,i,player,rivals,mates,dt,time,o.c,director.holding)))),!o.far&&gang.order==='serang'&&o.vs||player))});separate();carryLoads(dt);for(const o of all)if(o.man.visible){o.hands(dt);if(o.isP)lompat.tangan(o,dt);o.grip(dt)}items.update(dt,all);snd.listen(player.pos.x,player.pos.z,cm.yaw);
+ for(const o of rivals)if(o.man.visible){let k=o.c;if(gang.on&&o.vs&&o.vs!==player&&!director.brain(o).calm){k.x=k.z=0;k.face=null;k.block=false;if(!o.down&&o.hp>0&&o.st!=='held'){if(o.st==='hold')director.holding(o,o.held,time);else gang.duel(o,o.vs,dt,time,k,1.25)}}else k=director.think(o,player,dt,time,k);k=lepasSekat(o,arm(o,dt,space(o,k)),dt);o.update(dt,find(o,k,o.vs||player))}
+ mates.forEach((o,i)=>{if(o.man.visible)o.update(dt,find(o,leash(o,arm(o,dt,space(o,gang.think(o,i,player,rivals,mates,dt,time,o.c,director.holding)))),!o.far&&gang.order==='serang'&&o.vs||player))});separate();carryLoads(dt);for(const o of all)if(o.man.visible){o.hands(dt);if(o.isP)lompat.tangan(o,dt);o.grip(dt)}tangkap.tangan(dt);items.update(dt,all);snd.listen(player.pos.x,player.pos.z,cm.yaw);
  if(foesOn&&!left){if(!lullT)for(const m of mates)if(m.man.visible&&m.st==='move'){m.set('taunt',{len:rnd(1.6,2.3)});m.play('win',1.1)}lullT+=dt;if(lullT>4){lullT=0;director.reset(CROWD.calmAgain);for(const o of rivals){o.ai=null;if(o.st==='fall')o.rise()}for(const o of mates)if(o.st==='fall'&&o.d.ko)o.rise()}}else lullT=0;
- if(player.guard<0&&player.hp>0)player.hp=Math.min(100,player.hp+6*dt);
+ if(player.guard<0&&player.hp>0&&player.hp<NYAWA.had)player.hp=Math.min(NYAWA.had,player.hp+NYAWA.pulih*dt);
  for(const o of mates)if(o.guard<0&&o.hp>0)o.hp=Math.min(100,o.hp+GANG.regen*dt);
- effects(dt);camera(dt);for(const o of all)o.showRing(dt);mission?.view(dt);mission2?.view(dt);{const u=post.uniforms.rage;u.value=damp(u.value,player.rageT>0?.45:0,5,dt)}
+ orangJalan?.tick(dt,mission2.active?null:mission.active?mission.state==='roam'||mission.state==='kota'?bandar.di:null:'petaling',all,player);effects(dt);camera(dt);for(const o of all)o.showRing(dt);mission?.view(dt);mission2?.view(dt);{const u=post.uniforms.rage;u.value=damp(u.value,player.rageT>0?.45:0,5,dt)}
  if(sayT>0){sayT-=dt;if(sayT<=0){$('say').style.opacity=0;$('st').classList.remove('low')}}
  const open=player.counterOpen;if(open!==cue){cue=open;$('block').classList.toggle('cue',open);if(open){say('Tekan Tahan!',.6);snd.play('bl',.5)}}
  // what the grab button does here, and whether rage or the finishing move is ready
@@ -503,8 +520,9 @@ let cue=false,klab='Tendang',plab='',glab='',rlab='';const rivals=[],mates=[],on
  onLand(e,v){snd.play(e.kind==='tong'?'tn':'wd',.8*v,e.pos,e.kind==='botol'?1.6:1);puff(e.pos,.4)},onBreak(e){snd.play(e.kind==='botol'?'gl':e.kind==='tong'?'tn':'wk',1,e.pos)}}),debug=createDebug(THREE,scene,cam,$('stage'));
 // people outside the picture are not drawn at all: neither skinned, nor shaded, nor their shadow
 const _fr=new THREE.Frustum,_m4=new THREE.Matrix4,_sp=new THREE.Sphere(V(),2.4);
+const bayang=createBayang(scene);scene.matrixWorldAutoUpdate=false; // draw() mengemas kini kedudukan sekali, sebelum bayang dikira
 function draw(){fit(false);cam.updateMatrixWorld();_fr.setFromProjectionMatrix(_m4.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse));for(const o of all){_sp.center.set(o.pos.x,o.pos.y+.9,o.pos.z);o.body.visible=_fr.intersectsSphere(_sp)}
- area.update(cam,player.pos);r.setRenderTarget(rt);r.setClearColor(area.NIGHT.sky);r.clear(true,true,true);r.render(scene,cam);r.setRenderTarget(null);post.uniforms.time.value=time;r.clear();r.render(pScene,pCam)}
+ area.update(cam,player.pos);r.setRenderTarget(rt);r.setClearColor(area.NIGHT.sky);r.clear(true,true,true);scene.updateMatrixWorld();bayang.kemas(all);r.render(scene,cam);r.setRenderTarget(null);post.uniforms.time.value=time;r.clear();r.render(pScene,pCam)}
 function pick(i){player.look(i);mates.forEach((m,k)=>m.look([0,1,2].filter(j=>j!==i)[k]));[...$('who').children].forEach((b,j)=>b.setAttribute('aria-pressed',j===i))}
 const clean=o=>{o.release();items.drop(o);o.fresh();o.fetch=null;for(const k of ONE){o.A[k].stop();o.A[k].w=0}};
 function foes(on){foesOn=on;$('foe').setAttribute('aria-pressed',on);player.release();if(player.st==='held'||player.st==='hold'||player.st==='fin'||player.st==='up'||player.st==='carry'||player.st==='lift'||player.st==='heave'){player.stopOne();player.force('move')}director.reset();rivals.forEach((o,i)=>{clean(o);o.man.visible=on&&(i<4||gang.on)})}
@@ -515,18 +533,20 @@ function order(k){if(!gang.on)return;gang.set(k);say(ORDERS[k],1);for(const b of
 // ---------- touch, mouse and keyboard
 const joy={id:null,x:0,y:0},drag={id:null,x:0,y:0},pts=new Map;let pinch=0;const cv=$('c'),knob=$('knob'),stick=$('stick');
 const setJoy=(x,y)=>{const R=52,l=Math.hypot(x,y),k=l>R?R/l:1;x*=k;y*=k;knob.style.transform=`translate(${x}px,${y}px)`;inp.x=x/R;inp.y=-y/R};
+// kanan skrin: joystick kamera, atas bawah sahaja. Tolak ke atas = kamera mendongak, ke bawah = menunduk. Kiri kanan tidak memusing kamera
+const tiltEl=$('tilt'),lukisTilt=()=>{const k=(cm.pitchT-CAM.pitchMin)/(CAM.pitchMax-CAM.pitchMin);tiltEl.style.cssText=`opacity:1;left:${clamp(drag.ox,40,SW-40)}px;top:${clamp(drag.oy,76,SH-76)}px`;tiltEl.firstElementChild.style.transform=`translateY(${(k*2-1)*46}px)`};
 const zoom=k=>{cm.zoom=clamp(cm.zoom*k,.75,1.25)};
 cv.addEventListener('pointerdown',e=>{const [X,Y]=local(e);e.preventDefault();wake();try{cv.setPointerCapture(e.pointerId)}catch{}
  if(e.pointerType!=='mouse'&&joy.id===null&&X<SW*.45&&Y>SH*.3){joy.id=e.pointerId;joy.x=Math.max(X,64);joy.y=Math.min(Y,SH-64);stick.style.cssText=`left:${joy.x-64}px;top:${joy.y-64}px;bottom:auto`;setJoy(X-joy.x,Y-joy.y);return}
- pts.set(e.pointerId,[X,Y]);if(drag.id===null){drag.id=e.pointerId;drag.x=X;drag.y=Y}pinch=0});
+ pts.set(e.pointerId,[X,Y]);if(drag.id===null){drag.id=e.pointerId;drag.x=X;drag.y=Y;drag.ox=X;drag.oy=Y}tangkap?.langkau();pinch=0});
 cv.addEventListener('pointermove',e=>{const [X,Y]=local(e);if(e.pointerId===joy.id)return setJoy(X-joy.x,Y-joy.y);if(!pts.has(e.pointerId))return;pts.set(e.pointerId,[X,Y]);
  if(pts.size>1){const [a,b]=[...pts.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pinch)zoom(pinch/d);pinch=d;return}
- if(e.pointerId===drag.id){cm.yaw-=(X-drag.x)*.007;cm.pitch=clamp(cm.pitch+(Y-drag.y)*.003,CAM.pitchMin,CAM.pitchMax);cm.hand=2;cm.rate=0;drag.x=X;drag.y=Y}});
-const up=e=>{if(e.pointerId===joy.id){joy.id=null;setJoy(0,0);stick.style.cssText=''}pts.delete(e.pointerId);pinch=0;if(e.pointerId===drag.id){const n=[...pts][0];drag.id=n?n[0]:null;if(n){drag.x=n[1][0];drag.y=n[1][1]}}};
+ if(e.pointerId===drag.id){cm.pitchT=clamp(cm.pitchT+(Y-drag.y)*CAM.tilt,CAM.pitchMin,CAM.pitchMax);drag.x=X;drag.y=Y;lukisTilt()}});
+const up=e=>{if(e.pointerId===joy.id){joy.id=null;setJoy(0,0);stick.style.cssText=''}pts.delete(e.pointerId);pinch=0;if(e.pointerId===drag.id){const n=[...pts][0];drag.id=n?n[0]:null;if(n){drag.x=n[1][0];drag.y=n[1][1]}}if(drag.id===null)tiltEl.style.opacity=0};
 for(const t of['pointerup','pointercancel','lostpointercapture'])cv.addEventListener(t,up);
 cv.addEventListener('wheel',e=>zoom(1+e.deltaY*.0008),{passive:true});addEventListener('contextmenu',e=>e.preventDefault());
 // Tahan: hold to block. A quick tap with the stick pushed is a dodge. While grabbed it is the way out
-let blockAt=-9;const press=k=>{if(!player)return;if(k==='b'){if(player.st==='held'){player.counter();return}inp.block=true;blockAt=time}else bufferInput(k)};
+let blockAt=-9;const press=k=>{if(!player)return;tangkap.langkau();if(k==='b'){if(player.st==='held'){player.counter();return}inp.block=true;blockAt=time}else bufferInput(k)};
 const unblock=()=>{if(!inp.block)return;inp.block=false;if(time-blockAt<FIGHT.dodgeTap&&wishYaw()!==undefined)bufferInput('d')};
 for(const [id,k] of[['punch','p'],['kick','k'],['grab','g'],['block','b'],['rage','r']]){const b=$(id);b.addEventListener('pointerdown',e=>{e.preventDefault();wake();b.classList.add('on');press(k)});for(const t of['pointerup','pointercancel','pointerleave'])b.addEventListener(t,()=>{b.classList.remove('on');if(k==='b')unblock()});b.addEventListener('click',e=>{if(!e.detail&&k!=='b')press(k)})}
 const keys=new Set,kb=()=>{let x=0,y=0;if(keys.has('KeyA')||keys.has('ArrowLeft'))x--;if(keys.has('KeyD')||keys.has('ArrowRight'))x++;if(keys.has('KeyW')||keys.has('ArrowUp'))y++;if(keys.has('KeyS')||keys.has('ArrowDown'))y--;const l=Math.hypot(x,y)||1,k=keys.has('ShiftLeft')||keys.has('ShiftRight')?.5:1;inp.x=x/l*k;inp.y=y/l*k};
@@ -566,7 +586,7 @@ async function start(){
  T.forEach(t=>{t.flipY=false;t.generateMipmaps=true;t.minFilter=THREE.LinearMipmapNearestFilter});vest2=T.pop();maps=T;proto=g.scene;clips=Object.entries(D.klip).map(([name,k])=>{const ts=k.t.map(s=>new Float32Array(raw(s))),q=new Int16Array(raw(k.q)),tr=[];for(let i=0,o=0;i<k.r.length;i+=2){const t=ts[k.r[i+1]],e=o+t.length*4;tr.push(new THREE.QuaternionKeyframeTrack(D.tulang[k.r[i]]+'.quaternion',t,Float32Array.from(q.subarray(o,e),v=>v/32767)));o=e}if(k.p)tr.push(new THREE.VectorKeyframeTrack(k.p[0]+'.position',ts[k.p[1]],new Float32Array(raw(k.p[2]))));return new THREE.AnimationClip(name,k.d,tr)});clips.push(klipTerbang(proto,clips,{aimBone}));
  // shadows use the same points as the body with about a quarter of the triangles
  proto.traverse(m=>{if(m.isSkinnedMesh){const q=new THREE.BufferGeometry;for(const a of['position','skinIndex','skinWeight'])q.setAttribute(a,m.geometry.attributes[a]);q.setIndex(new THREE.BufferAttribute(new Uint16Array(raw(D.bayang[m.name])),1));shade[+m.name.match(/\d/)[0]]=q}});
- player=new Fighter(0,false);player.yaw=Math.PI;player.pos.set(area.SPAWN.player[0],0,area.SPAWN.player[1]);cm.look.set(player.pos.x,.9,player.pos.z);all.push(player);for(const [w,x,z] of [[1,...area.SPAWN.mates[0]],[2,...area.SPAWN.mates[1]]]){const m=new Fighter(w,false,null,true);m.pos.set(x,0,z);m.yaw=Math.PI;all.push(m);mates.push(m)}[[2,-1.9,-2.6,'pressurer'],[1,.3,-3.4,'flanker'],[0,2.2,-2.3,'grappler'],[2,3.4,-3.6,'opportunist'],[1,-3.4,-4,'flanker']].forEach(([w,x,z,role],i)=>{[x,z]=area.SPAWN.rivals[i%5];const o=new Fighter(w,true,role);o.vs=player;o.pos.set(x,0,z);o.yaw=o.to(player);all.push(o);rivals.push(o)});
+ player=new Fighter(0,false);player.yaw=Math.PI;player.pos.set(area.SPAWN.player[0],0,area.SPAWN.player[1]);cm.look.set(player.pos.x,.9,player.pos.z);all.push(player);for(const [w,x,z] of [[1,...area.SPAWN.mates[0]],[2,...area.SPAWN.mates[1]]]){const m=new Fighter(w,false,null,true);m.pos.set(x,0,z);m.yaw=Math.PI;all.push(m);mates.push(m)}[[2,-1.9,-2.6,'pressurer'],[1,.3,-3.4,'flanker'],[0,2.2,-2.3,'grappler'],[2,3.4,-3.6,'opportunist'],[1,-3.4,-4,'flanker']].forEach(([w,x,z,role],i)=>{[x,z]=area.SPAWN.rivals[i%5];const o=new Fighter(w,true,role);o.vs=player;o.otak=i%BIJAK.tiap===0;o.garang=GARANG.siapa(i);o.pos.set(x,0,z);o.yaw=o.to(player);all.push(o);rivals.push(o)});{let n=0;director.balasan=o=>{snd.play('pr',.7,o.pos,.75);if(n++<BIJAK.petua)say('Dia balas! Tahan!',1)}}
  $('who').innerHTML=NAMES.map(x=>`<button>${x}</button>`).join('');[...$('who').children].forEach((b,i)=>b.onclick=()=>pick(i));items.setup(all);pick(0);order('serang');sayT=.01;size();for(let i=0;i<30;i++)camera(.1);step(.001);$('load').remove();
- let last=performance.now();const loop=t=>{requestAnimationFrame(loop);if(!window.__hold&&!home.on){let dt=Math.min(.1,(t-last)/1000);while(dt>1e-4){const h=Math.min(dt,1/40);step(h);dt-=h}draw();debug.update(all,director,SW,SH,(t-last)/1000)}last=t};requestAnimationFrame(loop);if(wantPlay)play();window.area=area;createMission({scene:area.group,all,rivals,mates,player,cm,cam,inp,buffer,director,gang,items,snd,say,clean,crew,foes,pick,ONE,play,goHome,home,now:()=>time}).then(m=>{mission=m;return createMission2({scene,renderer:r,all,rivals,mates,player,cm,cam,inp,buffer,director,gang,items,snd,say,clean,crew,foes,pick,ONE,NAMES,play,goHome,home,m1:m,now:()=>time})}).then(m=>{mission2=m;return createMission3(m)}).then(m=>{mission3=m;bandar=createBandar(mission2)}).catch(e=>console.error('misi',e.stack));window.__game={get mission(){return mission},get mission2(){return mission2},get mission3(){return mission3},get bandar(){return bandar},r,home,play,goHome,all,rivals,cm,inp,step,draw,pick,foes,press,unblock,buffer,cam,V,director,stats,debug,ATTACKS,COMBO,FIGHT,LIFE,RAGE,FINISH,WEAPONS,items,gang,mates,LIFT,LOMPAT,snd,crew,order,flipDebug,now:()=>time,get player(){return player}}}
+ let last=performance.now();const loop=t=>{requestAnimationFrame(loop);if(!window.__hold&&!home.on){let dt=Math.min(.1,(t-last)/1000);while(dt>1e-4){const h=Math.min(dt,1/40);step(h);dt-=h}draw();debug.update(all,director,SW,SH,(t-last)/1000)}last=t};requestAnimationFrame(loop);if(wantPlay)play();window.area=area;createMission({scene:area.group,all,rivals,mates,player,cm,cam,inp,buffer,director,gang,items,snd,say,clean,crew,foes,pick,ONE,play,goHome,home,now:()=>time}).then(m=>{mission=m;return createMission2({scene,renderer:r,all,rivals,mates,player,cm,cam,inp,buffer,director,gang,items,snd,say,clean,crew,foes,pick,ONE,NAMES,play,goHome,home,m1:m,now:()=>time})}).then(m=>{mission2=m;return createMission3(m)}).then(m=>{mission3=m;return createMission4(m)}).then(m=>{mission4=m;bandar=createBandar(mission2);orangJalan=mission2.H.awam=awamJalan(mission2.H,scene);orangJalan.cahaya=()=>bandar.jauh?bandar.T:null}).catch(e=>console.error('misi',e.stack));window.__game={get mission(){return mission},get mission2(){return mission2},get mission3(){return mission3},get mission4(){return mission4},get bandar(){return bandar},get orangJalan(){return orangJalan},r,home,play,goHome,all,rivals,cm,inp,step,draw,pick,foes,press,unblock,buffer,cam,V,director,stats,debug,ATTACKS,COMBO,FIGHT,LIFE,RAGE,FINISH,WEAPONS,items,gang,mates,LIFT,LOMPAT,snd,crew,order,flipDebug,now:()=>time,get player(){return player}}}
 start().catch(e=>{console.error(e.stack);$('msg').textContent='Tak dapat muatkan watak. Cuba buka semula halaman ini. ('+e.message+')'});

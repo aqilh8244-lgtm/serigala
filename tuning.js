@@ -2,7 +2,10 @@
 // Distances in metres, times in seconds, angles in radians unless the name says degrees.
 export const ROOM=8; // half the width of the box
 export const MOVE={walk:1.336,run:4.3,accel:9,brake:13,turnWalk:11,turnRun:5.5,skidAngle:2.1,strafe:.73,back:.82,strafeMax:1.5};
-export const CAM={pitch:.68,pitchMin:.61,pitchMax:.785,near:5.4,far:9.2,fov:40,lookAhead:.32,crowd:.3,turn:.75,kick:.035,walk:{dist:4.9,tilt:.26,y:1.05,ahead:.4}};
+export const CAM={pitch:.68,pitchMin:.44,pitchMax:1,rendah:.27,tilt:.0052, // tilt: radian setiap piksel seretan jari di kanan, atas bawah sahaja
+ // kejar: undur dan pandang sedikit ke belakang supaya pengejar nampak. tangkap: rapat kepada pasangan yang bergelut
+ kejar:{undur:.8,belakang:-.12,maks:.7,masuk:1.5,keluar:1,dalam:9},tangkap:{ronta:5.6,rebah:4.3,pitch:.5,sudut:1.05,putar:1.5},
+ near:5.4,far:9.2,fov:40,lookAhead:.32,crowd:.3,turn:.75,kick:.035,walk:{dist:4.9,tilt:.26,y:1.05,ahead:.4}};
 export const FIGHT={
  buffer:.3,          // how long a press is remembered while busy
  parry:.17,          // raise the guard this close to contact to parry
@@ -85,8 +88,31 @@ export const CROWD={
  tokenTime:5,breather:[.35,.8],cool:[1.1,2.3],
  calm:[2.6,4.6],calmAgain:[.2,.9], // loitering before they square up: at the start, and after a lull
  warnLight:.2,warnHeavy:.45,warnGrab:.4,  // extra wind-up the player can read
+ bijak:1,                     // berapa bijak mereka yang berotak (lihat BIJAK): 0 = tiada, 1 = penuh
  turnWhileHitting:3,          // rad/s, so nobody spins round in the middle of a blow
  radius:2.5,gap:1.15};        // ring distance, and the opening (radians) left as an escape route
+// ---------- musuh yang bijak: seorang daripada setiap `tiap` orang (yang pertama, ketiga, ...). Dia menahan pukulan Along dan membalas selepas menahan.
+export const BIJAK={tiap:2,
+ tahan:.5,hafal:.18,maks:.9,   // peluang menahan, tambahan bagi setiap pukulan sama jenis berturut-turut, dan had
+ lindung:.6,                   // peluang menutup diri sebaik lepas dari dua pukulan yang masuk
+ balas:.85,lewat:[.04,.16],    // peluang membalas selepas menahan, dan berapa lama selepas itu
+ amaran:.5,                    // saat dia menyala sebelum balasan sampai: masa untuk tahan, elak atau pegang dia
+ giat:.55,                      // rehat biasa antara serangan mereka, didarab
+ sambung:.6,                    // peluang menyambung balasan yang masuk dengan satu pukulan lagi
+ nyala:[3.4,1.3,.25],          // warna tepi badannya semasa amaran
+ rehat:1.8,                    // saat antara dua balasan orang yang sama
+ pilih:3,                      // meter: sejauh ini dia masih memilih Along, bukan rakan Along
+ petua:3};                     // berapa kali petua ditulis pada skrin
+// ---------- musuh yang garang: sebahagian lawan (yang kedua dan yang kelima) lebih rapat, lebih kerap menyerang dan mara tanpa berhenti. Kekuatan pukulan mereka sama sahaja
+export const GARANG={siapa:i=>i%3===1,
+ cool:.5,nafas:.7,             // rehat dia sendiri, dan jeda seluruh kumpulan selagi dia masih berdiri (didarab)
+ rapat:.55,                    // meter lebih dekat dalam bulatan
+ giliran:1.3,                  // lebih mudah dapat giliran
+ kombo:1,laju:1.15,            // tambahan pukulan dalam satu serangan, laju semasa mara
+ calm:.35};                    // masa teragak-agak pada mula lawan (didarab)
+// ---------- nyawa Along: pulih sendiri bila tiada lawan dekat, `pulih` sesaat, tetapi berhenti pada `had`.
+// Selepas cutscene dia sambung dengan nyawa tadi tambah `babak`, sekurang-kurangnya `had`. Penuh semula hanya di markas, pada mula misi dan selepas RETRY. Hadiah selepas satu kumpulan: MISI2.heal, KEJAR.pulih, MISI3.pulih
+export const NYAWA={pulih:4,had:60,babak:15};
 export const ROLES={
  pressurer:  {name:'penekan',profile:'aggressive',  radius:-.25,block:.22,combo:3,heavy:.3},
  flanker:    {name:'pengepung',profile:'agile',radius:0,   block:.15,combo:2,heavy:.35},

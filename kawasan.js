@@ -1,7 +1,7 @@
 // Kawasan malam: jalan kedai (barat), gelanggang (timur), bawah landasan (selatan). Satu tempat tertutup, 40 x 28 m.
 // Cahaya hanya dari tiang lampu oren. Cahaya pada benda tetap dikira sekali semasa mula, jadi murah semasa main.
 import * as THREE from 'three';
-import {LIT as LIT_B,CAST as CAST_B,uni as UNI,texOf} from './kelab.js';
+import {LIT as LIT_B,uni as UNI,texOf} from './kelab.js';
 const rnd=(a,b)=>a+Math.random()*(b-a),clamp=THREE.MathUtils.clamp;
 
 // ---------- numbers to tune
@@ -57,15 +57,11 @@ const ONE=`float ties(vec3 p,vec3 v){vec3 q=p+v*((${f(DECK)}-p.y)/max(v.y,.05));
 vec3 oneLamp(vec4 L,vec3 n,vec3 p,float t){vec3 v=L.xyz-p;float d=length(v);v/=d;float s=smoothstep(.66,.93,v.y),k=max(dot(n,v),0.)*.85+.15,g=t>.5&&L.y>7.?ties(p,v):1.;return ${v3(NIGHT.lamp)}*k*L.w*(s*g*21./(d*d)+${f(NIGHT.spill)}/(d*d*.5+5.));}`;
 // for anything lit per vertex: gives lit(normal, position), the same call the game's old LIT had
 const LIT_A=`${ARR}${ONE}vec3 lit(vec3 n,vec3 p){vec3 c=${v3(NIGHT.ambient)}*(.6+.4*n.y);for(int i=0;i<${N};i++)c+=oneLamp(LP[i],n,p,1.);return c*${f(NIGHT.fighter)};}`;
-// for the flat shadow: vec4 cast4(world position, world origin of its owner) = where it falls, and how dark
-const CAST_A=`${LAMPS.length?`const vec4 LS[${N}]=vec4[${N}](${LAMPS.map(l=>`vec4(${l.map(f).join()})`).join()});`:''}
-vec4 cast4(vec3 w,vec3 o){vec3 L=LS[0].xyz;float b=0.,b2=0.;for(int i=0;i<${N};i++){vec3 d=LS[i].xyz-o;float k=LS[i].w/dot(d,d);if(k>b){b2=b;b=k;L=LS[i].xyz;}else if(k>b2)b2=k;}
-float y=min(w.y,L.y*.75);vec3 q=L+(vec3(w.x,y,w.z)-L)*L.y/(L.y-y);return vec4(q.x,.012,q.z,${f(NIGHT.shadow)}*smoothstep(.0,.35,(b-b2)/b)*smoothstep(.012,.04,b));}`;
 // Belakang markas (santai.js) ialah sebahagian Jalan Petaling tetapi ada lampu sendiri. Watak, bayang dan barang bertukar cahaya
 // sedikit demi sedikit semasa melalui lorong (z -8 hingga -12), dalam shader yang sama, jadi tiada apa yang perlu dimuatkan
 export{UNI};
 export const LIT=LIT_A.replace('vec3 lit(','vec3 litA(')+LIT_B.replace('vec3 lit(','vec3 litB(')+`vec3 lit(vec3 n,vec3 p){float k=smoothstep(-8.,-11.5,p.z);if(k<=0.)return litA(n,p);if(k>=1.)return litB(n,p);return mix(litA(n,p),litB(n,p),k);}`;
-export const CAST=CAST_A.replace('vec4 cast4(','vec4 castA(')+CAST_B.replace('vec4 cast4(','vec4 castB(')+'vec4 cast4(vec3 w,vec3 o){return o.z<-9.8?castB(w,o):castA(w,o);}';
+export{CAST}from'./bayang.js';
 // lorong ke belakang markas: x tengah, separuh lebar, muka selatan dan utara
 export const LORONG={x:-2.55,w:1.2,z0:-12,z1:-8,utara:-28};
 const sstep=(a,b,x)=>{x=clamp((x-a)/(b-a),0,1);return x*x*(3-2*x)};

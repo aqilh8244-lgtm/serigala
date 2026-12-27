@@ -11,8 +11,7 @@ export const MALAM={fighter:2.4,fill:.14,floor:1,walls:1,haze:1};
 // lampu: [x,y,z, r,g,b, jenis, saluran]. jenis 1 = sorot ke bawah, 0 = sebar. saluran 0 = tetap, 1.. = berkelip (lihat flick)
 const ONE=`float reachOf(vec3 v,float d2,float kind){return kind>.5?smoothstep(.45,.86,v.y)*9./(d2+2.)+.85/(d2*.35+2.):3.1/(d2+1.8);}`;
 export const LIT=`uniform vec4 KP[${NL}];uniform vec3 KC[${NL}],KA;${ONE}vec3 lit(vec3 n,vec3 p){vec3 c=KA*(.65+.35*n.y);for(int i=0;i<${NL};i++){vec3 v=KP[i].xyz-p;float d2=dot(v,v);v/=sqrt(d2);c+=KC[i]*((max(dot(n,v),0.)*.85+.15)*reachOf(v,d2,KP[i].w));}c=c*${f(MALAM.fighter)}+vec3(1.,.93,.95)*${f(MALAM.fill)}*(.7+.3*n.y);return c/(1.+.62*max(c.r,max(c.g,c.b)));}`;
-export const CAST=`uniform vec4 KP[${NL}];uniform vec3 KC[${NL}];vec4 cast4(vec3 w,vec3 o){vec3 L=vec3(0.,6.,0.);float b=0.,b2=0.;for(int i=0;i<${NL};i++){vec3 d=KP[i].xyz-o;if(KP[i].y<1.9)continue;float k=dot(KC[i],vec3(1.))*(KP[i].w>.5?4.:1.)/(dot(d,d)+1.);if(k>b){b2=b;b=k;L=KP[i].xyz;}else if(k>b2)b2=k;}
-float y=min(w.y,L.y*.72);vec3 q=L+(vec3(w.x,y,w.z)-L)*L.y/(L.y-y);return vec4(q.x,.012,q.z,.72*smoothstep(-.1,.4,(b-b2)/max(b,.001))*smoothstep(.01,.05,b));}`;
+export{CAST}from'./bayang.js';
 export const uni={KP:{value:Array.from({length:NL},()=>new THREE.Vector4(0,-50,0,0))},KC:{value:Array.from({length:NL},()=>new THREE.Vector3)},KA:{value:new THREE.Vector3}};
 const sst=(a,b,x)=>{x=clamp((x-a)/(b-a),0,1);return x*x*(3-2*x)};
 const reachOf=(vy,d2,kind)=>kind?sst(.45,.86,vy)*9/(d2+2)+.85/(d2*.35+2):3.1/(d2+1.8);

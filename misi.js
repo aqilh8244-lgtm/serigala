@@ -18,7 +18,7 @@ export const MISI={
  place:'Jalan Petaling',markas:{at:[-5,-4.1],jai:[-5.75,-6.75],door:-5.4,reach:1.3},   // markas: tempat checkpoint, tempat Jai tunggu, pintu kedai
  items:{kayu:[[6.6,-3.6],[15.2,2.6]],botol:[[8.4,4.6],[14.2,-4.6]],tong:[[16.6,-1.8]]},
  // lawan untuk orang baru: seorang menyerang pada satu masa, amaran lebih panjang, pukulan lebih ringan
- easy:{power:.75,block:.5,crowd:{tokens:()=>1,breather:[.9,1.7],cool:[1.8,3.2],think:[.2,.34],warnLight:.36,warnHeavy:.65,warnGrab:.6,radius:2.9}},
+ easy:{power:.75,block:.5,crowd:{bijak:.6,tokens:()=>1,breather:[.9,1.7],cool:[1.8,3.2],think:[.2,.34],warnLight:.36,warnHeavy:.65,warnGrab:.6,radius:2.9}},
  learn:{rivalHp:35,alongHp:30,gap:1.3,warnLight:.6,warnHeavy:.85}}; // semasa tutorial tiada siapa tumbang
 
 const TEXT={
@@ -196,7 +196,7 @@ export async function createMission(g){
 
  // ---------- tutorial
  const hl=ids=>{for(const e of document.querySelectorAll('.mhl'))e.classList.remove('mhl');for(const i of ids||[])$(i).classList.add('mhl')};
- function teachStep(i){lesson=i;L=LESSONS[i];L.n=0;L.ok=0;moved=0;kinds.clear();lastHit=-9;near0=.8;spar=null;hl(L.hl);card.classList.remove('ok');card.hidden=false;card.querySelector('h3').textContent=L.name;card.querySelector('p').textContent=L.text;pips();for(const k in ROLES)ROLES[k].block=0;CROWD.warnLight=MISI.learn.warnLight;CROWD.warnHeavy=MISI.learn.warnHeavy;for(const o of foe4)if(i&&o.ai)o.ai.calm=0}
+ function teachStep(i){lesson=i;L=LESSONS[i];L.n=0;L.ok=0;moved=0;kinds.clear();lastHit=-9;near0=.8;spar=null;hl(L.hl);card.classList.remove('ok');card.hidden=false;card.querySelector('h3').textContent=L.name;card.querySelector('p').textContent=L.text;pips();for(const k in ROLES)ROLES[k].block=0;CROWD.bijak=0;CROWD.warnLight=MISI.learn.warnLight;CROWD.warnHeavy=MISI.learn.warnHeavy;for(const o of foe4)if(i&&o.ai)o.ai.calm=0}
  const pips=()=>{card.querySelector('.n').innerHTML=[...Array(L.need)].map((_,k)=>`<i class="${k<L.n?'on':''}"></i>`).join('')};
  function good(){if(L.ok)return;L.n++;pips();if(L.n>=L.need){L.ok=.9;card.classList.add('ok');card.querySelector('h3').textContent=L.name+' ✓';hl(null);snd.play('pr',.45)}}
  function endLesson(){lesson=-1;learned=true;card.hidden=true;hl(null);if(keep)easy()}

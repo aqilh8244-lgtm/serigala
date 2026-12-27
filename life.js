@@ -79,7 +79,7 @@ export class Life{
   // head: find where the clip already points it, then make up the difference to the target
   let want=0,pit=0,w=0;const T=this.target;
   if(T&&!this.gest&&!(o.st==='atk'&&o.phase!=='startup')){w=LOOK[o.st]||0;if(T.a!=null)want=T.a;else{const tb=T.b?.Head;b.Head.getWorldPosition(_h);if(tb)_v.setFromMatrixPosition(tb.matrixWorld).sub(_h);else _v.set(T.pos.x,1.5,T.pos.z).sub(_h);want=wrap(Math.atan2(_v.x,_v.z)-o.yaw);pit=clamp(Math.atan2(-_v.y,Math.hypot(_v.x,_v.z)),-.25,LIFE.pitch)}if(Math.abs(want)>2.5)w=0}
-  const lim=LIFE.neck;this.yaw=damp(this.yaw,clamp(want,-lim,lim),this.pr.look,dt);this.pitch=damp(this.pitch,pit,this.pr.look,dt);this.w=damp(this.w,w,LOOK[o.st]?7:16,dt);
+  const jauh=T?.jauh?1:0,lim=jauh?1.45:LIFE.neck;/* menoleh ke belakang sambil berlari: bahu ikut berpusing */this.toleh=damp(this.toleh||0,jauh?this.yaw*.42*this.w:0,6,dt);if(Math.abs(this.toleh)>.02&&b.Spine2)turnBone(b.Spine2,_q.setFromAxisAngle(_u,this.toleh));this.yaw=damp(this.yaw,clamp(want,-lim,lim),this.pr.look,dt);this.pitch=damp(this.pitch,pit,this.pr.look,dt);this.w=damp(this.w,w,LOOK[o.st]?7:16,dt);
   if(this.w>.02){_v.copy(this.face).applyQuaternion(b.Head.getWorldQuaternion(_w));const cy=wrap(Math.atan2(_v.x,_v.z)-o.yaw),cp=Math.asin(clamp(-_v.y,-1,1)),far=this.w*clamp(1.9-Math.abs(cy),0,1),dy=clamp(this.yaw-cy,-1,1)*far,dp=clamp(this.pitch-cp,-.6,.6)*far; // not while the blow itself has turned the body away
    for(const [n,k] of NECK)turnBone(b[n],_q.setFromAxisAngle(_u,dy*k).multiply(_w.setFromAxisAngle(l,dp*k)))}
   else if(flat&&o.jolt.lengthSq()>4e-4)bend(b.Head,_v.copy(o.jolt).multiplyScalar(.3),turnBone)}
