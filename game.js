@@ -10,6 +10,7 @@ import {CombatDirector} from './director.js';
 import {createSound} from './sound.js';
 import {createDebug} from './debug.js';
 import {createHome} from './home.js';
+import {createTema} from './tema.js';
 import {createMission} from './misi.js';
 import {createMission2} from './misi2.js';
 import {createMission3} from './misi3.js';
@@ -43,14 +44,14 @@ const post=new THREE.ShaderMaterial({depthTest:false,uniforms:{t:{value:rt.textu
 const pScene=new THREE.Scene,pCam=new THREE.Camera;const quad=new THREE.Mesh(new THREE.PlaneGeometry(2,2),post);quad.frustumCulled=false;pScene.add(quad);
 const scene=new THREE.Scene,cam=new THREE.PerspectiveCamera(CAM.fov,1,.2,60);
 // always landscape: a phone held upright gets the picture turned on its side, a tall desktop window gets bars
-let SW=1,SH=1,turned=false,ox=0,oy=0,big=null;
+let lukisSemula=true,paused=false;let SW=1,SH=1,turned=false,ox=0,oy=0,big=null;
 // the fight is drawn at PS2 size and the browser stretches it; only the home picture gets a sharper canvas
 const fit=h=>{if(big!==h){big=h;size()}};
 const local=e=>turned?[e.clientY,innerWidth-e.clientX]:[e.clientX-ox,e.clientY-oy];
 function size(){const vw=innerWidth,vh=innerHeight,tall=vh>vw;turned=tall&&matchMedia('(pointer:coarse)').matches;ox=oy=0;
  if(turned){SW=vh;SH=vw}else if(tall){SW=vw;SH=Math.round(vw*9/16);oy=(vh-SH)>>1}else{SW=vw;SH=vh}
  const g=$('stage');g.style.width=SW+'px';g.style.height=SH+'px';g.style.transform=turned?`translate(${vw}px,0) rotate(90deg)`:`translate(${ox}px,${oy}px)`;g.classList.toggle('low',SH<460);safe();
- const w=SW,h=SH,k=post.uniforms.on.value>.5?Math.sqrt(640*448/(w*h)):Math.min(devicePixelRatio,2);const W=Math.round(w*k),H=Math.round(h*k);r.setPixelRatio(1);if(big){const q=Math.min(devicePixelRatio,1.5);r.setSize(Math.round(w*q),Math.round(h*q),false)}else r.setSize(W,H,false);rt.setSize(W,H);post.uniforms.px.value.set(W,H);cam.setViewOffset(w,h,w*.035,0,w,h);cam.updateProjectionMatrix()}
+ const w=SW,h=SH,k=post.uniforms.on.value>.5?Math.sqrt(640*448/(w*h)):Math.min(devicePixelRatio,2);const W=Math.round(w*k),H=Math.round(h*k);r.setPixelRatio(1);if(big){const q=Math.min(devicePixelRatio,1.5);r.setSize(Math.round(w*q),Math.round(h*q),false)}else r.setSize(W,H,false);rt.setSize(W,H);post.uniforms.px.value.set(W,H);cam.setViewOffset(w,h,w*.035,0,w,h);cam.updateProjectionMatrix();lukisSemula=true}
 // the picture runs under the camera hole; only the controls step aside (--sl, --sr). A turned stage has its left edge at the top of the phone
 const hole=document.createElement('div');hole.style.cssText='position:fixed;visibility:hidden;pointer-events:none;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)';document.body.append(hole);
 function safe(){const c=getComputedStyle(hole),g=$('stage').style;g.setProperty('--sl',turned?c.paddingTop:c.paddingLeft);g.setProperty('--sr',turned?c.paddingBottom:c.paddingRight)}
@@ -551,10 +552,10 @@ const unblock=()=>{if(!inp.block)return;inp.block=false;if(time-blockAt<FIGHT.do
 for(const [id,k] of[['punch','p'],['kick','k'],['grab','g'],['block','b'],['rage','r']]){const b=$(id);b.addEventListener('pointerdown',e=>{e.preventDefault();wake();b.classList.add('on');press(k)});for(const t of['pointerup','pointercancel','pointerleave'])b.addEventListener(t,()=>{b.classList.remove('on');if(k==='b')unblock()});b.addEventListener('click',e=>{if(!e.detail&&k!=='b')press(k)})}
 const keys=new Set,kb=()=>{let x=0,y=0;if(keys.has('KeyA')||keys.has('ArrowLeft'))x--;if(keys.has('KeyD')||keys.has('ArrowRight'))x++;if(keys.has('KeyW')||keys.has('ArrowUp'))y++;if(keys.has('KeyS')||keys.has('ArrowDown'))y--;const l=Math.hypot(x,y)||1,k=keys.has('ShiftLeft')||keys.has('ShiftRight')?.5:1;inp.x=x/l*k;inp.y=y/l*k};
 const KEY={KeyJ:'p',KeyK:'k',KeyL:'g',Space:'d',KeyI:'b',KeyQ:'r'},ORD={KeyZ:'serang',KeyX:'ikut',KeyC:'pecah'};
-addEventListener('keydown',e=>{if(home.on){if(e.code==='Escape'){if(!$('cred').hidden)$('cred').hidden=true;else page('hm')}else if(/^Arrow(Up|Down)$/.test(e.code)){const b=[...$('home').querySelectorAll('section:not([hidden]) button')],i=b.indexOf(document.activeElement);b[(i+(e.code==='ArrowDown'?1:b.length-1)+(i<0&&e.code==='ArrowUp'?1:0))%b.length].focus();e.preventDefault()}return}if(e.repeat)return;wake();keys.add(e.code);if(KEY[e.code])press(KEY[e.code]);if(ORD[e.code])order(ORD[e.code]);if(e.code==='F3'){e.preventDefault();flipDebug()}if(/^Digit[123]$/.test(e.code)&&player)pick(+e.code[5]-1);if(e.code==='Escape')$('cred').hidden=true;kb()});addEventListener('keyup',e=>{keys.delete(e.code);if(e.code==='KeyI')unblock();kb()});addEventListener('blur',()=>{keys.clear();inp.block=false;setJoy(0,0)});
-$('menu').onclick=()=>{const o=$('opts').classList.toggle('open');$('menu').setAttribute('aria-expanded',o)};
+addEventListener('keydown',e=>{if(home.on||paused)return;if(e.repeat)return;wake();keys.add(e.code);if(KEY[e.code])press(KEY[e.code]);if(ORD[e.code])order(ORD[e.code]);if(e.code==='F3'){e.preventDefault();flipDebug()}if(/^Digit[123]$/.test(e.code)&&player)pick(+e.code[5]-1);kb()});addEventListener('keyup',e=>{keys.delete(e.code);if(e.code==='KeyI')unblock();kb()});addEventListener('blur',()=>{keys.clear();inp.block=false;setJoy(0,0)});
+$('stage').classList.toggle('uji',/[?&]uji/.test(location.search)); // butang ujian hanya dengan ?uji
 $('foe').onclick=()=>foes(!foesOn);$('crew').onclick=()=>crew(!gang.on);$('ordb').onclick=()=>{wake();$('ordl').hidden=!$('ordl').hidden};for(const b of $('ordl').children)b.onclick=()=>order(b.dataset.k);
-let lum=0;$('lum').onclick=()=>{lum=(lum+1)%LIGHT.length;post.uniforms.gain.value=LIGHT[lum][1];$('lum').textContent='Cahaya: '+LIGHT[lum][0]};
+let lum=0;$('lum').onclick=()=>{lum=(lum+1)%LIGHT.length;post.uniforms.gain.value=LIGHT[lum][1];lukisSemula=true;showSet()};
 const flipDebug=()=>$('dbg').setAttribute('aria-pressed',debug.toggle());$('dbg').onclick=flipDebug;
 $('fx').onclick=()=>{const u=post.uniforms.on;u.value=u.value?0:1;$('fx').setAttribute('aria-pressed',!!u.value);size()};
 // full screen also asks Android to hold landscape; where that is refused the turned picture still works
@@ -562,20 +563,46 @@ const app=matchMedia('(display-mode:fullscreen)').matches&&!document.fullscreenE
 const full=async()=>{try{await document.documentElement.requestFullscreen({navigationUI:'hide'});await screen.orientation.lock('landscape')}catch{}size()};
 $('fs').hidden=!document.fullscreenEnabled||app;$('fs').onclick=async()=>{if(!document.fullscreenElement){auto=true;return full()}auto=false;try{await document.exitFullscreen()}catch{}size()};
 // a browser only allows full screen after a tap, so on a phone the first tap anywhere does it, and so does the next one after Back or another app. The button turns this off
-document.addEventListener('click',e=>{if(auto&&document.fullscreenEnabled&&!document.fullscreenElement&&!e.target.closest?.('#fs,#hfs,a'))full()},true);
-document.addEventListener('fullscreenchange',()=>{$('fs').setAttribute('aria-pressed',!!document.fullscreenElement);size()});$('cr').onclick=()=>$('cred').hidden=false;$('cx').onclick=()=>$('cred').hidden=true;
+document.addEventListener('click',e=>{if(auto&&document.fullscreenEnabled&&!document.fullscreenElement&&!e.target.closest?.('#fs,a'))full()},true);
+document.addEventListener('fullscreenchange',()=>{showSet();if(!document.fullscreenElement)jeda();size()});$('cr').onclick=()=>$('cred').hidden=false;$('cx').onclick=()=>$('cred').hidden=true;
 
 // ---------- home screen: shown while the characters load, and again from the menu. The fight stands still behind it
 const home=createHome({THREE,renderer:r,el:$('home')});let wantPlay=false;
-const goHome=()=>{home.on=true;inp.block=false;setJoy(0,0);keys.clear();buffer.length=0;$('opts').classList.remove('open');$('menu').setAttribute('aria-expanded',false);page('hm');$('home').hidden=false;$('stage').classList.add('home')};
-const page=k=>{for(const s of['hm','hmis'])$(s).hidden=s!==k};
-const play=()=>{wake();if(!player){wantPlay=true;$('msg').textContent='Sekejap, memuatkan watak…';return}snd.play('wk',.6);home.on=false;$('home').hidden=true;$('stage').classList.remove('home');document.activeElement?.blur?.()};
+const goHome=()=>{lepasKawalan();paused=false;$('stage').classList.remove('jeda');$('jeda').hidden=true;diam(false);home.on=true;page('hm');utama();$('home').hidden=false;$('stage').classList.add('home')};
+const lepasKawalan=()=>{inp.block=false;joy.id=drag.id=null;pts.clear();setJoy(0,0);stick.style.cssText='';tiltEl.style.opacity=0;keys.clear();buffer.length=0;for(const b of $('act').children)b.classList.remove('on')};
+const page=k=>{for(const s of['hm','hmis'])$(s).hidden=s!==k;$('hkecil').hidden=k!=='hm';$('home').classList.toggle('senarai',k!=='hm')};
+const play=()=>{wake();if(!player){wantPlay=true;$('msg').textContent='Sekejap, memuatkan watak…';return}snd.play('wk',.6);home.on=false;tema.tutup();$('home').hidden=true;$('stage').classList.remove('home');document.activeElement?.blur?.()};
 const click=()=>{wake();snd.play('wd',.6)};
-$('gofree').onclick=$('misfree').onclick=play;$('gomis').onclick=()=>{click();page('hmis')};$('misback').onclick=()=>{click();page('hm')};$('hm2').onclick=goHome;$('hcr').onclick=()=>{click();$('cred').hidden=false};
-const showSnd=()=>{for(const k of['snd','hsnd'])$(k).setAttribute('aria-pressed',snd.on);$('hsnd').textContent='Bunyi: '+(snd.on?'hidup':'mati')};$('hsnd').onclick=$('snd').onclick=()=>{wake();snd.toggle();showSnd()};
-$('hfs').hidden=$('fs').hidden;$('hfs').onclick=()=>$('fs').onclick();
+// Sambung: misi yang tergantung dahulu (yang terakhir dimainkan), kemudian jalan bebas dari checkpoint, kemudian misi 1 bagi pemain baru
+const JUDUL=['','Prove Yourself','Settle the Debt','The Crow','Malam Pengisytiharan'],siap=()=>!!bandar,misiKe=n=>[,mission,mission2,mission3,mission4][n];let mahuSambung=false;
+function pilihan(){let n=0,t=-1;for(const i of[2,3,4]){const s=misiKe(i).save;if(s.cp>0&&(s.t||0)>=t){t=s.t||0;n=i}}
+ if(n){const m=misiKe(n),cp=m.save.cp;return{nama:'Sambung',kata:`Misi ${n}: ${(n===2?cp>4?mission2.namaCp(cp):cp===4?'pejabat taukeh':'gelombang '+cp:m.NAMA[cp])||JUDUL[n]}`,mula:()=>m.start(cp)}}
+ if(mission.save)return{nama:'Sambung',kata:mission.save.at==='markas'?'Checkpoint: markas':'Jalan Petaling, ke markas',mula:mission.resume,jalan:true};
+ return{nama:'Mula',kata:'Misi 1: '+JUDUL[1],mula:()=>mission.start()}}
+function utama(){const b=$('hcont');if(!siap()){b.lastChild.textContent='Memuatkan…';return}const p=pilihan();b.firstChild.data=p.nama;b.lastChild.textContent=p.kata;b.onclick=()=>{click();p.mula()};$('hroam').hidden=!mission.save||!!p.jalan}
+$('hcont').onclick=()=>{click();mahuSambung=true;$('hcont').lastChild.textContent='Sekejap, memuatkan…'};$('hroam').onclick=()=>{click();mission.resume()};
+$('gofree').onclick=play;$('gomis').onclick=()=>{click();page('hmis')};$('misback').onclick=()=>{click();page('hm')};$('hcr').onclick=()=>{click();$('cred').hidden=false};
+const showSet=()=>{const v=(i,k,p)=>{$(i).lastChild.textContent=k;if(p!==undefined)$(i).setAttribute('aria-pressed',p)};v('snd',snd.on?'Hidup':'Mati',snd.on);v('lum',LIGHT[lum][0]);v('fs',document.fullscreenElement?'Hidup':'Mati',!!document.fullscreenElement);$('hsnd').textContent='Bunyi: '+(snd.on?'hidup':'mati');$('hsnd').setAttribute('aria-pressed',snd.on)};
+$('hsnd').onclick=$('snd').onclick=()=>{wake();snd.toggle();showSet()};$('htet').onclick=$('jtet').onclick=()=>{showSet();$('tet').hidden=false};$('tetx').onclick=()=>$('tet').hidden=true;showSet();
+const tema=createTema(snd);$('home').addEventListener('pointerdown',()=>wake());
+
+// ---------- pause: masa game berhenti, gambar terakhir kekal, semua bunyi berhenti di tempatnya
+const diam=v=>{snd.jeda(v);mission2?.song.jeda(v)};
+const nomborMisi=()=>mission2?.active?mission2.luar===mission3?.misi&&mission3?3:mission2.luar===mission4?.misi&&mission4?4:2:mission?.active?mission.state==='roam'||mission.state==='kota'?0:1:-1;
+function jeda(){if(paused||home.on||!player)return;paused=lukisSemula=true;lepasKawalan();diam(true);const n=nomborMisi();
+ $('jdi').textContent=n>0?`Misi ${n}: ${JUDUL[n]}`:n===0?bandar?.nama()||'Jalan Petaling':'Lawan bebas';$('jul').textContent=n<0?'Mula semula':n===0||n>1&&misiKe(n).save.cp?'Ulang checkpoint':'Ulang dari mula';$('jeda').hidden=false;$('stage').classList.add('jeda');$('jsam').focus({preventScroll:true})}
+function sambung(){if(!paused)return;paused=false;$('stage').classList.remove('jeda');$('jeda').hidden=$('tet').hidden=true;diam(false);wake();document.activeElement?.blur?.()}
+function ulang(){const n=nomborMisi();sambung();if(n>1){const m=misiKe(n),cp=m.save.cp;mission2.quit();m.start(cp)}else if(n===1){mission.quit();mission.start()}else if(n===0){mission.quit();mission.resume()}
+ else{clean(player);player.pos.set(area.SPAWN.player[0],0,area.SPAWN.player[1]);player.yaw=Math.PI;player.v.set(0,0,0);player.kb.set(0,0,0);rivals.forEach((o,i)=>{const p=area.SPAWN.rivals[i%5];o.pos.set(p[0],0,p[1]);o.yaw=o.to(player)});foes(foesOn);crew(gang.on)}}
+$('menu').onclick=jeda;$('jsam').onclick=sambung;$('jul').onclick=ulang;$('hm2').onclick=goHome;
+// panggilan masuk, tukar app atau skrin terkunci
+document.addEventListener('visibilitychange',()=>{if(document.hidden){jeda();snd.jeda(true)}else if(!paused)snd.jeda(false)});addEventListener('blur',()=>setTimeout(()=>{if(!document.hasFocus())jeda()},250));
+// papan kekunci untuk skrin utama dan pause. Didaftar sebelum misi, supaya misi tidak menerima kekunci semasa pause
+addEventListener('keydown',e=>{const tutup=!$('cred').hidden?'cred':!$('tet').hidden?'tet':'',esc=e.code==='Escape';if(!home.on&&!paused&&!tutup){if((esc||e.code==='KeyP')&&!e.repeat&&player){e.stopImmediatePropagation();jeda()}return}
+ e.stopImmediatePropagation();if(tutup&&esc)$(tutup).hidden=true;else if(esc||paused&&e.code==='KeyP'){if(paused)sambung();else page('hm')}
+ else if(/^Arrow/.test(e.code)){const b=[...$(tutup||(paused?'jeda':'home')).querySelectorAll('button')].filter(b=>!b.disabled&&b.offsetParent),i=b.indexOf(document.activeElement),d=/Down|Right/.test(e.code)?1:-1;b[i<0?0:(i+d+b.length)%b.length]?.focus();e.preventDefault()}},true);
 home.load.then(()=>$('load')?.classList.add('mini'));
-{let l=performance.now();const f=t=>{requestAnimationFrame(f);const dt=Math.min(.1,(t-l)/1000);l=t;if(home.on&&!window.__hold){fit(true);home.tick(dt,t/1000);home.draw(SW,SH,t/1000)}};requestAnimationFrame(f)}
+{let l=performance.now();const f=t=>{requestAnimationFrame(f);const dt=Math.min(.1,(t-l)/1000);l=t;if(home.on&&!window.__hold){fit(true);home.tick(dt,t/1000);home.draw(SW,SH,t/1000);tema.tick(home.ch[0].v);const v=Math.round(Math.min(1,home.ch[0].v)*25)/25;if(v!==f.v)$('home').style.setProperty('--lampu',f.v=v)}};requestAnimationFrame(f)}
 
 const shade=[];
 // ---------- load and start
@@ -587,6 +614,6 @@ async function start(){
  // shadows use the same points as the body with about a quarter of the triangles
  proto.traverse(m=>{if(m.isSkinnedMesh){const q=new THREE.BufferGeometry;for(const a of['position','skinIndex','skinWeight'])q.setAttribute(a,m.geometry.attributes[a]);q.setIndex(new THREE.BufferAttribute(new Uint16Array(raw(D.bayang[m.name])),1));shade[+m.name.match(/\d/)[0]]=q}});
  player=new Fighter(0,false);player.yaw=Math.PI;player.pos.set(area.SPAWN.player[0],0,area.SPAWN.player[1]);cm.look.set(player.pos.x,.9,player.pos.z);all.push(player);for(const [w,x,z] of [[1,...area.SPAWN.mates[0]],[2,...area.SPAWN.mates[1]]]){const m=new Fighter(w,false,null,true);m.pos.set(x,0,z);m.yaw=Math.PI;all.push(m);mates.push(m)}[[2,-1.9,-2.6,'pressurer'],[1,.3,-3.4,'flanker'],[0,2.2,-2.3,'grappler'],[2,3.4,-3.6,'opportunist'],[1,-3.4,-4,'flanker']].forEach(([w,x,z,role],i)=>{[x,z]=area.SPAWN.rivals[i%5];const o=new Fighter(w,true,role);o.vs=player;o.otak=i%BIJAK.tiap===0;o.garang=GARANG.siapa(i);o.pos.set(x,0,z);o.yaw=o.to(player);all.push(o);rivals.push(o)});{let n=0;director.balasan=o=>{snd.play('pr',.7,o.pos,.75);if(n++<BIJAK.petua)say('Dia balas! Tahan!',1)}}
- $('who').innerHTML=NAMES.map(x=>`<button>${x}</button>`).join('');[...$('who').children].forEach((b,i)=>b.onclick=()=>pick(i));items.setup(all);pick(0);order('serang');sayT=.01;size();for(let i=0;i<30;i++)camera(.1);step(.001);$('load').remove();
- let last=performance.now();const loop=t=>{requestAnimationFrame(loop);if(!window.__hold&&!home.on){let dt=Math.min(.1,(t-last)/1000);while(dt>1e-4){const h=Math.min(dt,1/40);step(h);dt-=h}draw();debug.update(all,director,SW,SH,(t-last)/1000)}last=t};requestAnimationFrame(loop);if(wantPlay)play();window.area=area;createMission({scene:area.group,all,rivals,mates,player,cm,cam,inp,buffer,director,gang,items,snd,say,clean,crew,foes,pick,ONE,play,goHome,home,now:()=>time}).then(m=>{mission=m;return createMission2({scene,renderer:r,all,rivals,mates,player,cm,cam,inp,buffer,director,gang,items,snd,say,clean,crew,foes,pick,ONE,NAMES,play,goHome,home,m1:m,now:()=>time})}).then(m=>{mission2=m;return createMission3(m)}).then(m=>{mission3=m;return createMission4(m)}).then(m=>{mission4=m;bandar=createBandar(mission2);orangJalan=mission2.H.awam=awamJalan(mission2.H,scene);orangJalan.cahaya=()=>bandar.jauh?bandar.T:null}).catch(e=>console.error('misi',e.stack));window.__game={get mission(){return mission},get mission2(){return mission2},get mission3(){return mission3},get mission4(){return mission4},get bandar(){return bandar},get orangJalan(){return orangJalan},r,home,play,goHome,all,rivals,cm,inp,step,draw,pick,foes,press,unblock,buffer,cam,V,director,stats,debug,ATTACKS,COMBO,FIGHT,LIFE,RAGE,FINISH,WEAPONS,items,gang,mates,LIFT,LOMPAT,snd,crew,order,flipDebug,now:()=>time,get player(){return player}}}
+ $('who').innerHTML=NAMES.map(x=>`<button>${x}</button>`).join('');[...$('who').children].forEach((b,i)=>b.onclick=()=>pick(i));items.setup(all);pick(0);order('serang');sayT=.01;size();home.gang({proto,clips,maps,clone});for(let i=0;i<30;i++)camera(.1);step(.001);$('load').remove();
+ let last=performance.now();const loop=t=>{requestAnimationFrame(loop);if(paused&&!home.on){if(lukisSemula){draw();lukisSemula=false}}else if(!window.__hold&&!home.on){let dt=Math.min(.1,(t-last)/1000);while(dt>1e-4){const h=Math.min(dt,1/40);step(h);dt-=h}draw();debug.update(all,director,SW,SH,(t-last)/1000)}last=t};requestAnimationFrame(loop);if(wantPlay)play();window.area=area;createMission({scene:area.group,all,rivals,mates,player,cm,cam,inp,buffer,director,gang,items,snd,say,clean,crew,foes,pick,ONE,play,goHome,home,now:()=>time}).then(m=>{mission=m;return createMission2({scene,renderer:r,all,rivals,mates,player,cm,cam,inp,buffer,director,gang,items,snd,say,clean,crew,foes,pick,ONE,NAMES,play,goHome,home,m1:m,now:()=>time})}).then(m=>{mission2=m;return createMission3(m)}).then(m=>{mission3=m;return createMission4(m)}).then(m=>{mission4=m;bandar=createBandar(mission2);orangJalan=mission2.H.awam=awamJalan(mission2.H,scene);orangJalan.cahaya=()=>bandar.jauh?bandar.T:null;utama();if(mahuSambung&&home.on&&!$('hm').hidden)$('hcont').click()}).catch(e=>console.error('misi',e.stack));window.__game={jeda,sambung,ulang,tema,nomborMisi,get paused(){return paused},get mission(){return mission},get mission2(){return mission2},get mission3(){return mission3},get mission4(){return mission4},get bandar(){return bandar},get orangJalan(){return orangJalan},r,home,play,goHome,all,rivals,cm,inp,step,draw,pick,foes,press,unblock,buffer,cam,V,director,stats,debug,ATTACKS,COMBO,FIGHT,LIFE,RAGE,FINISH,WEAPONS,items,gang,mates,LIFT,LOMPAT,snd,crew,order,flipDebug,now:()=>time,get player(){return player}}}
 start().catch(e=>{console.error(e.stack);$('msg').textContent='Tak dapat muatkan watak. Cuba buka semula halaman ini. ('+e.message+')'});

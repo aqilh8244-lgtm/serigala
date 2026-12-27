@@ -46,8 +46,6 @@ const CSS=`#m3aksi{position:absolute;right:34px;bottom:46px;width:124px;height:1
 #stage.solo3 #ord,#stage.mis.mis2.solo3:not(.cut):not(.pej) #ord:not([hidden]){display:none!important}#m3siren{position:absolute;inset:0;opacity:0;transition:opacity .4s;background:linear-gradient(90deg,#1238ff48,#0000 15% 85%,#ff101840);animation:m3s .9s steps(2,jump-none) infinite}@keyframes m3s{from{transform:scaleX(1)}to{transform:scaleX(-1)}}
 #m3nampak{position:absolute;left:50%;top:14%;transform:translateX(-50%);width:min(34%,300px);height:12px;background:#0c0908d0;opacity:0;transition:opacity .15s}#m3nampak i{display:block;height:100%;width:0;background:#ffd34a}#m3nampak.kuat i{background:#e2331c}
 #m3kunci{position:absolute;left:50%;top:50%;transform:translate(-50%,-54%);width:min(60vmin,250px);display:flex;flex-direction:column;align-items:center;gap:8px}#m3kunci[hidden],.cut #m3kunci{display:none}#m3kunci svg{width:100%;height:auto;display:block;filter:drop-shadow(0 4px 12px #000)}#m3kunci .bis{width:80%;height:8px;background:#0c0908d0}#m3kunci .bis i{display:block;height:100%;width:0;background:#c8602a}#m3kunci small{font-weight:700;font-size:15px;text-shadow:0 1px 3px #000}
-#m3{height:58px;padding-left:18px}#m3:disabled{color:#e6d6acb0;cursor:default;background:#140d0acc;border-color:#6d3a1c}#home #m3new{height:44px;background:#140d0acc}#m3new[hidden]{display:none}
-#home #hmis:not([hidden]){display:grid;grid-template-columns:auto auto;justify-items:start;align-items:center;gap:6px 8px}#hmis h2{grid-column:1/-1}#hmis .go{grid-column:1}#hmis .opt,#home #hmis #misback{grid-column:2}.low #hmis h2{font-size:30px;margin:0}
 #m3go{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);z-index:2;height:56px;border-left:0;border-bottom:4px solid #ffb347;text-align:center}#m3go[hidden]{display:none}
 @media (prefers-reduced-motion:reduce){#m3siren{animation:none}}`;
 
@@ -445,12 +443,12 @@ export async function createMission3(M){
 
  // ---------- simpanan, menu dan butang di markas
  const KEY='serigala-misi-3';let save={cp:0,done:false};try{save={...save,...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch{}
- function store(o){Object.assign(save,o);try{localStorage.setItem(KEY,JSON.stringify(save))}catch{}badge()}
+ function store(o){Object.assign(save,o,o.cp?{t:Date.now()}:null);try{localStorage.setItem(KEY,JSON.stringify(save))}catch{}badge()}
  function mulaMisi(n){if(n){misi.K.mula(n,true);return}to('bilik');run(INTRO.concat(KASTURI),main(11))}
  const start=(n=0)=>{if(M.active)return;cpLama=0;semak=0;M.mulaLuar(misi,n)};
  const open=()=>M.save.done||save.done||save.cp>0||!!window.__bukaMisi3;
- $('m2new').insertAdjacentHTML('afterend','<button class="go" id="m3">3. The Crow<small></small></button><button class="opt" id="m3new" hidden>Misi 3 dari mula</button>');{const b=document.createElement('button');b.id='m3go';b.className='go';b.hidden=true;stage.append(b)}
- function badge(){const b=$('m3');b.disabled=!open();b.querySelector('small').textContent=!open()?'Habiskan misi 2 dahulu':save.cp?'Sambung: '+NAMA[save.cp]:save.done?'Selesai ✓':'Belum selesai';$('m3new').hidden=!save.cp}badge();$('gomis').addEventListener('click',badge);
+ {const b=document.createElement('button');b.id='m3go';b.className='go';b.hidden=true;stage.append(b)}
+ function badge(){const b=$('m3');b.disabled=!open();b.dataset.s=!open()?'kunci':save.cp?'cp':save.done?'siap':'baru';b.querySelector('small').textContent=!open()?'Habiskan misi 2 dahulu':save.cp?'Sambung: '+NAMA[save.cp]:save.done?'Main semula':'Belum selesai';$('m3new').hidden=!save.cp}badge();$('gomis').addEventListener('click',badge);
  $('m3').onclick=()=>start(save.cp);$('m3new').onclick=()=>start(0);const go=$('m3go');go.onclick=()=>{go.hidden=true;start(save.done?0:save.cp)};
  M.luar3=di=>{const on=!!di&&open()&&!M.save.cp;if(go.hidden===on){go.hidden=!on;go.textContent=save.done?'Ulang misi 3':save.cp?'Sambung misi 3':'Mula misi 3'}return on};
- return{M,MISI3,misi,start,K:misi.K,BABAK,get save(){return save},get cp(){return cp},open,CUTS:{INTRO,KASTURI,LEPAS,SIMPANG,NAIK,BUMBUNG,PINTU,STOR,JUMPA,SUN,POLIS,SENYAP,BESAR,AKHIR}}}
+ return{M,MISI3,misi,start,K:misi.K,BABAK,get save(){return save},get cp(){return cp},NAMA,open,CUTS:{INTRO,KASTURI,LEPAS,SIMPANG,NAIK,BUMBUNG,PINTU,STOR,JUMPA,SUN,POLIS,SENYAP,BESAR,AKHIR}}}

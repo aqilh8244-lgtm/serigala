@@ -47,9 +47,7 @@ const CSS=`.m4b{position:absolute;right:34px;bottom:46px;width:124px;height:124p
 #stage.aksi4 #act,#stage.lari4 #act,#stage.mis.mis2.aksi4:not(.cut):not(.pej) #ord:not([hidden]),#stage.mis.mis2.lari4:not(.cut):not(.pej) #ord:not([hidden]){display:none!important}
 #m4panah{position:absolute;left:0;top:0;width:min(36vmin,150px);aspect-ratio:1;pointer-events:none;filter:drop-shadow(0 3px 8px #000)}#m4panah[hidden],.cut #m4panah{display:none}#m4panah.sisi{width:min(29vmin,120px)}#m4panah svg{width:100%;height:100%;overflow:visible}#m4panah.betul #m4an,#m4panah.sedia #m4an{fill:#55e23c}#m4panah.salah #m4an{fill:#e2331c}#m4panah.salah svg{animation:m4g .22s 2}@keyframes m4g{25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
 #m4arah{position:absolute;left:50%;bottom:16%;transform:translateX(-50%);font-weight:700;font-size:clamp(17px,4.8vmin,24px);color:#fff;text-shadow:0 0 4px #000,0 2px 3px #000,0 0 12px #000;white-space:nowrap;text-align:center}.m4pn #m2bark{top:3%}.m4dua #m4arah{left:44%}#m4arah:empty,.cut #m4arah{display:none}#m4arah b{color:#ffc227}#m4arah i{display:inline-block;width:15px;height:15px;margin:0 3px;border-radius:50%;border:2px solid #fff;vertical-align:-2px}#m4arah i.k{background:#e2331c}
-#m4{height:58px;padding-left:18px}#m4:disabled{color:#e6d6acb0;cursor:default;background:#140d0acc;border-color:#6d3a1c}#home #m4new{height:44px;background:#140d0acc}#m4new[hidden]{display:none}
 #m4go{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);z-index:2;height:56px;border-left:0;border-bottom:4px solid #ffb347;text-align:center}#m4go[hidden]{display:none}
-@media (max-height:460px){#home #hmis:not([hidden]){gap:3px 8px}#home #hmis .go{height:47px}#home #hmis .opt{height:38px}}
 @media (prefers-reduced-motion:reduce){#m4panah.salah svg{animation:none}}`;
 
 export async function createMission4(M3){
@@ -522,13 +520,13 @@ export async function createMission4(M3){
 
  // ---------- simpanan, menu dan butang di markas
  const KEY='serigala-misi-4';let save={cp:0,done:false};try{save={...save,...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch{}
- function store(o){Object.assign(save,o);try{localStorage.setItem(KEY,JSON.stringify(save))}catch{}badge()}
+ function store(o){Object.assign(save,o,o.cp?{t:Date.now()}:null);try{localStorage.setItem(KEY,JSON.stringify(save))}catch{}badge()}
  function mulaMisi(n){siapBenda();if(!n||n===21)siapKecoh();if(n){misi.K.mula(n,true);return}to('himpun');T=H.tempat;run(PIDATO.concat(SERBU),main(21))}
  const start=(n=0)=>{if(M.active)return;cpLama=0;semak=0;M.mulaLuar(misi,n)};
  const open=()=>M3.save.done||save.done||save.cp>0||!!window.__bukaMisi4;
- $('m3new').insertAdjacentHTML('afterend','<button class="go" id="m4">4. Malam Pengisytiharan<small></small></button><button class="opt" id="m4new" hidden>Misi 4 dari mula</button>');{const b=document.createElement('button');b.id='m4go';b.className='go';b.hidden=true;stage.append(b)}
- function badge(){const b=$('m4');b.disabled=!open();b.querySelector('small').textContent=!open()?'Habiskan misi 3 dahulu':save.cp?'Sambung: '+NAMA[save.cp]:save.done?'Selesai ✓':'Belum selesai';$('m4new').hidden=!save.cp}badge();$('gomis').addEventListener('click',badge);
+ {const b=document.createElement('button');b.id='m4go';b.className='go';b.hidden=true;stage.append(b)}
+ function badge(){const b=$('m4');b.disabled=!open();b.dataset.s=!open()?'kunci':save.cp?'cp':save.done?'siap':'baru';b.querySelector('small').textContent=!open()?'Habiskan misi 3 dahulu':save.cp?'Sambung: '+NAMA[save.cp]:save.done?'Main semula':'Belum selesai';$('m4new').hidden=!save.cp}badge();$('gomis').addEventListener('click',badge);
  $('m4').onclick=()=>start(save.cp);$('m4new').onclick=()=>start(0);const go=$('m4go');go.onclick=()=>{go.hidden=true;start(save.done?0:save.cp)};
  M.luar3=di=>{const on=!!di&&open()&&!M.save.cp&&!M3.save.cp;if(go.hidden===on){go.hidden=!on;go.textContent=save.done?'Ulang misi 4':save.cp?'Sambung misi 4':'Mula misi 4'}return on};
- return{get kadar(){return M.luar===misi&&H.st==='lari'?kadar:1},M,MISI4,GENG,misi,start,K:misi.K,BABAK,get save(){return save},get cp(){return cp},open,CUTS:{PIDATO,SERBU,SAMAD,KUMPUL22,KUMPUL,LIPAN,LORI0,CELAH0,FLAT0,ATAP0,AKHIR}}
+ return{get kadar(){return M.luar===misi&&H.st==='lari'?kadar:1},M,MISI4,GENG,misi,start,K:misi.K,BABAK,get save(){return save},get cp(){return cp},NAMA,open,CUTS:{PIDATO,SERBU,SAMAD,KUMPUL22,KUMPUL,LIPAN,LORI0,CELAH0,FLAT0,ATAP0,AKHIR}}
 }

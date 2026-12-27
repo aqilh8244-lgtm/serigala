@@ -243,8 +243,7 @@ export async function createMission(g){
  addEventListener('keyup',e=>{if(press==='kb'&&/^(Space|Enter)$/.test(e.code)){press=null;tap=1}},true);
  $('mlsk').addEventListener('click',()=>{if(teaching()){snd.play('wd',.6);endLesson();director.wait=1;say('Kalahkan mereka',1.2)}});
  $('hm2').addEventListener('click',quit);
- $('gomis').insertAdjacentHTML('beforebegin','<button class="go" id="hcont" hidden>Sambung<small></small></button>');$('hcont').onclick=resume;
- function badge(){$('m1').querySelector('small').textContent=save?'Selesai ✓':'Belum selesai';$('hcont').hidden=!save;$('hcont').lastChild.textContent=save?.at==='markas'?'Markas, '+MISI.place:MISI.place}$('m1').disabled=false;badge();$('m1').onclick=start;
+ function badge(){$('m1').querySelector('small').textContent=save?'Main semula':'Belum selesai';$('m1').dataset.s=save?'siap':'baru'}$('m1').disabled=false;badge();$('m1').onclick=start;
  return{start,resume,quit,arrow,tick,view,skip,MISI,LESSONS,get active(){return active()},get state(){return st==='roam'&&(kota?.jauh||kota?.sibuk)?'kota':st},
   // untuk bandar.js
   set kota(k){kota=k;if(st==='roam')k.mula()},get kota(){return kota},tajuk:title,hud:roamHud,jaiAda(v){jai.man.visible=v},get goal(){return goal},get lesson(){return lesson>=0?LESSONS[lesson].k:''},get beat(){return beat},get save(){return save},get jai(){return jai}}}
